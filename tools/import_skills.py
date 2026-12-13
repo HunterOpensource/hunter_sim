@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import re
 import tempfile
 from pathlib import Path
 
@@ -69,7 +70,12 @@ def install(run: Path, robot: str, inputs: dict, *, policies_only: bool = False)
     entries = {
         item["key"]: item for item in json.loads((LIBRARY / "library.json").read_text())
     }
-    if {Path(name).stem for name in inputs["motions"]} != entries.keys():
+    # Keep original paths for checksum verification of older training runs.
+    keys = {
+        name: re.sub(r"^[A-Za-z]\d+_", "", Path(name).stem)
+        for name in inputs["motions"]
+    }
+    if len(inputs["motions"]) != len(entries) or set(keys.values()) != entries.keys():
         raise ValueError("训练动作与动作库清单不一致")
     with tempfile.TemporaryDirectory(dir=ROOT / "assets") as tmp:
         stage = Path(tmp)
@@ -77,7 +83,7 @@ def install(run: Path, robot: str, inputs: dict, *, policies_only: bool = False)
         motions = [] if policies_only else inputs["motions"]
         for name in motions:
             source = checked(Path(name), inputs["hashes"][name])
-            item = entries[source.stem]
+            item = entries[keys[name]]
             expected = round((item["source_frames"] - 1) * 50 / item["source_fps"]) + 1
             with np.load(source, allow_pickle=False) as data:
                 if (
@@ -87,7 +93,7 @@ def install(run: Path, robot: str, inputs: dict, *, policies_only: bool = False)
                 ):
                     raise ValueError(source)
                 np.savez_compressed(
-                    stage / source.name,
+                    stage / f"{item['key']}.npz",
                     joint_names=data["joint_names"],
                     position=data["joint_pos"],
                     rotation=data["root_quat_w"],

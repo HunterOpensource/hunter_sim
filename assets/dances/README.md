@@ -4,16 +4,16 @@
 
 | 动作 | 时长 | 文件名 |
 | --- | ---: | --- |
-| 舞蹈 · 震感舞 | 47.93 秒 | `g1_popping.npz` |
-| 舞蹈 · 霹雳舞 | 29.50 秒 | `g1_breaking.npz` |
-| 舞蹈 · 曳步舞 | 32.02 秒 | `g1_shuffle.npz` |
-| 舞蹈 · 西海岸舞 | 39.90 秒 | `g1_west_coast.npz` |
-| 舞蹈 · 长篇舞蹈组合 | 119.43 秒 | `g1_long_dance.npz` |
-| 武术 · 竞赛南拳 · 选段 | 21.30 秒 | `g1_nanquan.npz` |
-| 武术 · 段位长拳 · 二段 | 29.56 秒 | `g1_changquan_2.npz` |
-| 武术 · 段位长拳 · 三段 | 33.36 秒 | `g1_changquan_3.npz` |
-| 武术 · 42 式太极拳 · 开篇 | 60.94 秒 | `g1_taichi_1.npz` |
-| 武术 · 42 式太极拳 · 长篇 | 315.84 秒 | `g1_taichi_long.npz` |
+| 舞蹈 · 震感舞 | 47.93 秒 | `popping.npz` |
+| 舞蹈 · 霹雳舞 | 29.50 秒 | `breaking.npz` |
+| 舞蹈 · 曳步舞 | 32.02 秒 | `shuffle.npz` |
+| 舞蹈 · 西海岸舞 | 39.90 秒 | `west_coast.npz` |
+| 舞蹈 · 长篇舞蹈组合 | 119.43 秒 | `long_dance.npz` |
+| 武术 · 竞赛南拳 · 选段 | 21.30 秒 | `nanquan.npz` |
+| 武术 · 段位长拳 · 二段 | 29.56 秒 | `changquan_2.npz` |
+| 武术 · 段位长拳 · 三段 | 33.36 秒 | `changquan_3.npz` |
+| 武术 · 42 式太极拳 · 开篇 | 60.94 秒 | `taichi_1.npz` |
+| 武术 · 42 式太极拳 · 长篇 | 315.84 秒 | `taichi_long.npz` |
 | 技巧 · 后空翻 | 7.10 秒 | `backflip.npz` |
 
 ## 播放文件和生成方法
@@ -29,9 +29,11 @@
 .venv/bin/python -m unittest tests.test_dances -v
 ```
 
+如需从外部 29 自由度轨迹重新生成动作，在仿真仓库根目录运行 `.venv/bin/python -m tools.retarget_motions --source-dir /path/to/data --source-xml /path/to/model.xml`。数据目录应包含 `manifest.json` 和 `source/`，模型文件为录制时使用的 MJCF。
+
 ## 来源和使用条件
 
-- 震感舞、霹雳舞来自 [G1 Dances](https://huggingface.co/datasets/Kyry10/g1-dances) 的 AIST++ heldout 编舞。引用 Shuhei Tsuchida、Satoru Fukayama、Masahiro Hamasaki 和 Masataka Goto 的《AIST Dance Video Database: Multi-genre, Multi-dancer, and Multi-camera Database for Dance Information Processing》，ISMIR 2019。再分发时保留引用要求，商业使用参阅 [AIST 条款](https://aistdancedb.ongaaccel.jp/terms_of_use/)。
-- 曳步舞、西海岸舞及长篇舞蹈组合来自 Mitch Chaiet 的 [G1 Moves](https://huggingface.co/datasets/exptech/g1-moves)，2026，采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。前两段由 Jasmine Coro 表演，长篇由 Mitch Chaiet 表演。使用 G1 重定向 CSV。
-- 五段徒手武术来自 Zhongxiang Lei、Lulu Cao 等的 [KungfuAthleteBot](https://huggingface.co/datasets/LuluCao/KungfuAthleteBot)，选用 G1 的 `org_smooth/ground_smoothed` 场景，场景号依次为 235、918、1315、1422、1307。数据仓库标注 [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0)，参见[项目论文](https://arxiv.org/abs/2602.13656)。
-- 上述十段 G1 轨迹都经过重采样、关节重定向和平滑。保留的是所选场景的完整时段，部分武术场景为套路选段。两段太极是不同录制。后空翻直接取自本地 `data/SKILLS/BACKFLIP/<机型>/backflip.npz`。
+- 震感舞、霹雳舞来自 [Kyry10](https://huggingface.co/Kyry10) 发布的舞蹈数据集，选用 AIST++ heldout 编舞。引用 Shuhei Tsuchida、Satoru Fukayama、Masahiro Hamasaki 和 Masataka Goto 的《AIST Dance Video Database: Multi-genre, Multi-dancer, and Multi-camera Database for Dance Information Processing》，ISMIR 2019。再分发时保留引用要求，商业使用参阅 [AIST 条款](https://aistdancedb.ongaaccel.jp/terms_of_use/)。
+- 曳步舞、西海岸舞及长篇舞蹈组合来自 [Mitch Chaiet](https://huggingface.co/exptech) 于 2026 年发布的动作数据集，采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。前两段由 Jasmine Coro 表演，长篇由 Mitch Chaiet 表演。使用重定向后的 CSV。
+- 五段徒手武术来自 Zhongxiang Lei、Lulu Cao 等的 [KungfuAthleteBot](https://huggingface.co/datasets/LuluCao/KungfuAthleteBot)，选用 `org_smooth/ground_smoothed` 场景，场景号依次为 235、918、1315、1422、1307。数据仓库标注 [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0)，参见[项目论文](https://arxiv.org/abs/2602.13656)。
+- 上述十段轨迹都经过重采样、关节重定向和平滑。保留的是所选场景的完整时段，部分武术场景为套路选段。两段太极是不同录制。后空翻直接取自本地 `data/SKILLS/BACKFLIP/<机型>/backflip.npz`。

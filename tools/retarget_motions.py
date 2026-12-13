@@ -1,8 +1,10 @@
-"""Retarget external G1 29-DoF qpos recordings into 50 Hz Hunter motion clips."""
+"""Retarget external 29-DoF qpos recordings into 50 Hz Hunter motion clips."""
 
+import argparse
 import hashlib
 import json
-from concurrent.futures import ProcessPoolExecutor
+import re
+from pathlib import Path
 
 import mujoco as mj
 import numpy as np
@@ -15,10 +17,6 @@ from hunter_sim.assets import (
     load_model,
 )
 from hunter_sim.policies import AmpPolicy, POLICY_DT
-
-ROOT = PROJECT_ROOT.parent
-DATA = ROOT / "data/G1_Mimic"
-G1 = ROOT / "amp/src/assets/robots/unitree_g1/xmls/g1.xml"
 
 
 def resample(path):
@@ -190,7 +188,7 @@ def ease_tilt(rot, weight, tilt_blend):
 
 
 def ease_long_taichi(pos, rot, stand, reach_blend, tilt_blend):
-    # A G1 deep squat can bring the Hunter pelvis below the reset height.
+    # A deep squat can bring the Hunter pelvis below the reset height.
     # Ease two-leg crouches toward a supported stance.
     depth = np.min(pos[:, [3, 9]], axis=1)
     effort = np.clip((depth - 1.42) / 0.85, 0, 1)
@@ -217,25 +215,25 @@ def acceleration_p99(pos):
     return float(np.percentile(np.abs(np.diff(pos, n=2, axis=0)) / POLICY_DT**2, 99))
 
 
-def convert(robot, entries):
+def convert(robot, entries, source_dir, source_xml):
     assets = DeployAssets(DEFAULT_DEPLOY, robot)
     amp = AmpPolicy(assets)
     names = amp.names
     model = load_model(assets, names)
-    source = mj.MjModel.from_xml_path(str(G1))
-    expected = json.loads((DATA / "source/AIST_joint_names.json").read_text())[
+    source = mj.MjModel.from_xml_path(str(source_xml))
+    expected = json.loads((source_dir / "source/AIST_joint_names.json").read_text())[
         "joint_names"
     ]
     if [source.joint(i).name for i in range(1, source.njnt)] != expected:
-        raise ValueError("G1 joint order mismatch")
+        raise ValueError("Source model joint order mismatch")
     scale = leg_length(model) / leg_length(source)
     limits = model.jnt_range[[model.joint(n).id for n in names]]
-    for base in (DATA, LIBRARY):
+    for base in (source_dir, LIBRARY):
         (base / robot).mkdir(exist_ok=True, parents=True)
     results = {}
     for entry in entries:
         key = entry["key"]
-        path = DATA / "source" / entry["source"]
+        path = source_dir / "source" / entry["source"]
         if hashlib.sha256(path.read_bytes()).hexdigest() != entry["sha256"]:
             raise ValueError(path)
         q = resample(path)
@@ -246,7 +244,7 @@ def convert(robot, entries):
             amp.stand,
             entry.get("stance_by_robot", {}).get(robot, entry["stance_blend"]),
         )
-        if key == "g1_breaking":
+        if key == "breaking":
             # Ease the fast step before the final bow without changing the arms.
             strength = entry["footwork_blend"].get(robot, 0.0)
             if strength:
@@ -261,7 +259,7 @@ def convert(robot, entries):
             # The final bow starts at 28 seconds.
             weight = np.clip((np.arange(len(pos)) / 50 - 28) / 0.9, 0, 1)[:, None]
             ease_tilt(rot, weight**2 * (3 - 2 * weight), entry["end_tilt_blend"])
-        if key == "g1_taichi_long":
+        if key == "taichi_long":
             pos, rot = ease_long_taichi(
                 pos, rot, amp.stand, **entry["single_leg"][robot]
             )
@@ -283,7 +281,7 @@ def convert(robot, entries):
                 float(f(arrays["root_pos_w"][:, 2])) for f in (np.min, np.max)
             ],
         )
-        np.savez_compressed(DATA / robot / (key + ".npz"), **arrays)
+        np.savez_compressed(source_dir / robot / (key + ".npz"), **arrays)
         np.savez_compressed(
             LIBRARY / robot / (key + ".npz"),
             joint_names=names,
@@ -296,27 +294,39 @@ def convert(robot, entries):
 
 
 def main():
-    entries = json.loads((DATA / "manifest.json").read_text())
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--source-dir", type=Path, required=True,
+        help="Directory containing manifest.json and source/",
+    )
+    parser.add_argument(
+        "--source-xml", type=Path, required=True, help="Source robot MJCF"
+    )
+    args = parser.parse_args()
+    source_dir = args.source_dir
+    entries = json.loads((source_dir / "manifest.json").read_text())
+    for entry in entries:
+        # Older manifests include the source robot code in the motion name.
+        entry["key"] = re.sub(r"^[A-Za-z]\d+_", "", entry["key"])
+    keys = {entry["key"] for entry in entries}
+    if len(keys) != len(entries):
+        raise ValueError("Duplicate motion names in manifest")
     library = [
         {k: e[k] for k in ("key", "title", "source_frames", "source_fps")}
         for e in entries
     ]
-    # Regenerating G1 clips should preserve independent library entries.
+    # Preserve independent clips when regenerating the library.
     catalog = LIBRARY / "library.json"
     if catalog.is_file():
-        keys = {item["key"] for item in library}
         library.extend(
             item for item in json.loads(catalog.read_text()) if item["key"] not in keys
         )
-    with ProcessPoolExecutor(max_workers=len(BODY_LABELS)) as pool:
-        results = dict(
-            zip(
-                BODY_LABELS,
-                pool.map(convert, BODY_LABELS, [entries] * len(BODY_LABELS)),
-                strict=True,
-            )
-        )
-    (DATA / "quality.json").write_text(json.dumps(results, indent=2) + "\n")
+    # Only keep one pair of source and target meshes in memory at a time.
+    results = {
+        robot: convert(robot, entries, source_dir, args.source_xml)
+        for robot in BODY_LABELS
+    }
+    (source_dir / "quality.json").write_text(json.dumps(results, indent=2) + "\n")
     (LIBRARY / "library.json").write_text(
         json.dumps(library, ensure_ascii=False, indent=2) + "\n"
     )
