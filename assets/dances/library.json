@@ -1,0 +1,69 @@
+[
+  {
+    "key": "g1_popping",
+    "title": "舞蹈 · 震感舞",
+    "source_frames": 2877,
+    "source_fps": 60
+  },
+  {
+    "key": "g1_breaking",
+    "title": "舞蹈 · 霹雳舞",
+    "source_frames": 1771,
+    "source_fps": 60
+  },
+  {
+    "key": "g1_shuffle",
+    "title": "舞蹈 · 曳步舞",
+    "source_frames": 1922,
+    "source_fps": 60
+  },
+  {
+    "key": "g1_west_coast",
+    "title": "舞蹈 · 西海岸舞",
+    "source_frames": 2395,
+    "source_fps": 60
+  },
+  {
+    "key": "g1_long_dance",
+    "title": "舞蹈 · 长篇舞蹈组合",
+    "source_frames": 7167,
+    "source_fps": 60
+  },
+  {
+    "key": "g1_nanquan",
+    "title": "武术 · 竞赛南拳 · 选段",
+    "source_frames": 1066,
+    "source_fps": 50
+  },
+  {
+    "key": "g1_changquan_2",
+    "title": "武术 · 段位长拳 · 二段",
+    "source_frames": 1479,
+    "source_fps": 50
+  },
+  {
+    "key": "g1_changquan_3",
+    "title": "武术 · 段位长拳 · 三段",
+    "source_frames": 1669,
+    "source_fps": 50
+  },
+  {
+    "key": "g1_taichi_1",
+    "title": "武术 · 42 式太极拳 · 开篇",
+    "source_frames": 3048,
+    "source_fps": 50
+  },
+  {
+    "key": "g1_taichi_long",
+    "title": "武术 · 42 式太极拳 · 长篇",
+    "source_frames": 15793,
+    "source_fps": 50
+  },
+  {
+    "key": "backflip",
+    "title": "技巧 · 后空翻",
+    "returns_to_idle": true,
+    "source_frames": 356,
+    "source_fps": 50
+  }
+]
