@@ -1,0 +1,635 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Mirrored from EC-DH2-left-hand-exterior.urdf across the base XZ plane. -->
+<robot name="ec_dexhand_right">
+  <link name="base_link">
+    <inertial>
+      <origin xyz="-2.13537799884699E-05 -0.00156504634471189 0.0411749182472662" rpy="0 0 0" />
+      <mass value="0.608319465563482" />
+      <inertia ixx="0.000446143879087896" ixy="-1.24369821570242E-05" ixz="-1.59887448649565E-05" iyy="0.000312956818015883" iyz="1.91558230776266E-05" izz="0.000248310826011342" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://ec_dexhand_description/meshes/right/base_link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.866666666666667 0.909803921568627 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://ec_dexhand_description/meshes/right/base_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="thumb_0">
+    <inertial>
+      <origin xyz="4.33680868994202E-18 -0.000615787106497078 -0.0199413700104651" rpy="0 0 0" />
+      <mass value="0.0110860479741158" />
+      <inertia ixx="1.22362997212805E-06" ixy="-1.17722402842847E-23" ixz="-1.08020578419451E-22" iyy="1.28027795451502E-06" iyz="-3.68310434801134E-08" izz="6.41288315065233E-07" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://ec_dexhand_description/meshes/right/thumb_0.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.647058823529412 0.898039215686275 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://ec_dexhand_description/meshes/right/thumb_0.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="thumb_0" type="revolute">
+    <origin xyz="0.00469999999999997 0.0153 0.0345" rpy="0 0 0" />
+    <parent link="base_link" />
+    <child link="thumb_0" />
+    <axis xyz="0 0 1" />
+    <limit lower="-1.57" upper="0" effort="0" velocity="0" />
+  </joint>
+  <link name="thumb_1">
+    <inertial>
+      <origin xyz="-0.00200623372387704 0.00793620368168247 1.21660667651291E-12" rpy="0 0 0" />
+      <mass value="0.00445498292978416" />
+      <inertia ixx="1.39608561990545E-07" ixy="-2.29478023239527E-08" ixz="-1.24392001627045E-17" iyy="9.05683732889E-08" iyz="-3.32972433257647E-17" izz="1.19105209413297E-07" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://ec_dexhand_description/meshes/right/thumb_1.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.866666666666667 0.909803921568627 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://ec_dexhand_description/meshes/right/thumb_1.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="thumb_1" type="revolute">
+    <origin xyz="0 0.00969999999999957 -0.0124999999999888" rpy="0 0 0" />
+    <parent link="thumb_0" />
+    <child link="thumb_1" />
+    <axis xyz="0 -1 0" />
+    <limit lower="-0.79" upper="0" effort="0" velocity="0" />
+  </joint>
+  <link name="thumb_2">
+    <inertial>
+      <origin xyz="0.00768445880614188 0.0116520142555413 0.0161993474773649" rpy="0 0 0" />
+      <mass value="0.0454511193282559" />
+      <inertia ixx="8.38999101588664E-06" ixy="-3.32725198956835E-08" ixz="5.94398274176483E-08" iyy="7.07702691352019E-06" iyz="2.34103973511352E-06" izz="4.4379237932556E-06" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://ec_dexhand_description/meshes/right/thumb_2.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.866666666666667 0.909803921568627 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://ec_dexhand_description/meshes/right/thumb_2.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="thumb_2" type="revolute">
+    <origin xyz="-0.00624999999999999 0.00949999999999998 0" rpy="0 0 0" />
+    <parent link="thumb_1" />
+    <child link="thumb_2" />
+    <axis xyz="1 0 0" />
+    <limit lower="0" upper="0.79" effort="0" velocity="0" />
+  </joint>
+  <link name="thumb_3">
+    <inertial>
+      <origin xyz="2.40505408973827E-05 0.00708151322561742 0.0156824320760609" rpy="0 0 0" />
+      <mass value="0.0412707825003353" />
+      <inertia ixx="5.6865705960443E-06" ixy="1.7960634814561E-07" ixz="4.3938221282286E-07" iyy="5.32906184631777E-06" iyz="8.92500109048858E-07" izz="2.91576749811503E-06" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://ec_dexhand_description/meshes/right/thumb_3.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.866666666666667 0.909803921568627 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://ec_dexhand_description/meshes/right/thumb_3.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="thumb_3" type="revolute">
+    <origin xyz="0.00625 0.020742 0.036521" rpy="0 0 0" />
+    <parent link="thumb_2" />
+    <child link="thumb_3" />
+    <axis xyz="-1 0 0" />
+    <limit lower="-1.4" upper="0.09" effort="0" velocity="0" />
+  </joint>
+  <link name="thumb_4">
+    <inertial>
+      <origin xyz="-8.84226021179175E-05 0.0073170333780857 0.0118928607530868" rpy="0 0 0" />
+      <mass value="0.0209065457777521" />
+      <inertia ixx="1.17113668098608E-06" ixy="1.5287406854733E-09" ixz="-9.64718020686825E-09" iyy="1.0742397705206E-06" iyz="1.31294187604679E-07" izz="9.67552020491472E-07" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://ec_dexhand_description/meshes/right/thumb_4.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.866666666666667 0.909803921568627 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://ec_dexhand_description/meshes/right/thumb_4.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="thumb_4" type="revolute">
+    <origin xyz="0.000249999999999593 0.0123127248908412 0.0338289344461584" rpy="0 0 0" />
+    <parent link="thumb_3" />
+    <child link="thumb_4" />
+    <axis xyz="1 0 0" />
+    <limit lower="-0.17" upper="1.66" effort="0" velocity="0" />
+  </joint>
+  <link name="finger1_1">
+    <inertial>
+      <origin xyz="0.0101456027430588 -0.00189451371706855 -0.00229747091516068" rpy="0 0 0" />
+      <mass value="0.00560020814588682" />
+      <inertia ixx="1.97019471769256E-07" ixy="-7.53329030838268E-09" ixz="9.65566678581427E-09" iyy="2.15067052962724E-07" iyz="-1.44197783401368E-08" izz="1.60935945917746E-07" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://ec_dexhand_description/meshes/right/finger1_1.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.866666666666667 0.909803921568627 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://ec_dexhand_description/meshes/right/finger1_1.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="finger1_1" type="revolute">
+    <origin xyz="-0.01425 0.028 0.0907" rpy="0 0 0" />
+    <parent link="base_link" />
+    <child link="finger1_1" />
+    <axis xyz="1 0 0" />
+    <limit lower="-0.34" upper="0.34" effort="0" velocity="0" />
+  </joint>
+  <link name="finger_2">
+    <inertial>
+      <origin xyz="-0.0016523367335053 0.00436696890029983 0.0211074470600388" rpy="0 0 0" />
+      <mass value="0.0383377943733919" />
+      <inertia ixx="6.32989720642195E-06" ixy="1.17611207161188E-08" ixz="-4.76129112155703E-07" iyy="6.65618334965902E-06" iyz="-6.14859814595056E-09" izz="2.23660154606837E-06" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://ec_dexhand_description/meshes/right/finger_2.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.866666666666667 0.909803921568627 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://ec_dexhand_description/meshes/right/finger_2.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="finger_2" type="revolute">
+    <origin xyz="0.01125 -0.004025 0" rpy="0 0 0" />
+    <parent link="finger1_1" />
+    <child link="finger_2" />
+    <axis xyz="0 1 0" />
+    <limit lower="0" upper="1.57" effort="0" velocity="0" />
+  </joint>
+  <link name="finger_3">
+    <inertial>
+      <origin xyz="-0.00121331299903107 0.00771523489701595 0.0134147321865959" rpy="0 0 0" />
+      <mass value="0.0221303405797" />
+      <inertia ixx="1.78533457152099E-06" ixy="-1.00803831086865E-08" ixz="4.91316892230966E-08" iyy="1.80598649282881E-06" iyz="1.08272169310558E-07" izz="1.05513296904731E-06" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://ec_dexhand_description/meshes/right/finger_3.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.866666666666667 0.909803921568627 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://ec_dexhand_description/meshes/right/finger_3.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="finger_3" type="revolute">
+    <origin xyz="-0.0020000000000002 -0.00407500000000001 0.041952353926806" rpy="0 0 0" />
+    <parent link="finger_2" />
+    <child link="finger_3" />
+    <axis xyz="0 1 0" />
+    <limit lower="-0.09" upper="1.57" effort="0" velocity="0" />
+  </joint>
+  <link name="finger_4">
+    <inertial>
+      <origin xyz="-0.00107220376258071 0.00800881539991149 0.0117847939269446" rpy="0 0 0" />
+      <mass value="0.0139226258379611" />
+      <inertia ixx="5.50065958120832E-07" ixy="-8.62372977610558E-10" ixz="-2.48378996128547E-08" iyy="6.08536181435328E-07" iyz="2.20070395675933E-09" izz="4.50928459588678E-07" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://ec_dexhand_description/meshes/right/finger_4.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.866666666666667 0.909803921568627 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://ec_dexhand_description/meshes/right/finger_4.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="finger_4" type="revolute">
+    <origin xyz="0 0 0.027" rpy="0 0 0" />
+    <parent link="finger_3" />
+    <child link="finger_4" />
+    <axis xyz="0 -1 0" />
+    <limit lower="-1.57" upper="0.17" effort="0" velocity="0" />
+  </joint>
+  <link name="finger1_2">
+    <inertial>
+      <origin xyz="0.0101456027430588 -0.00189451371706855 -0.00229747091516069" rpy="0 0 0" />
+      <mass value="0.00560020814588682" />
+      <inertia ixx="1.97019471769256E-07" ixy="-7.53329030838268E-09" ixz="9.65566678581426E-09" iyy="2.15067052962724E-07" iyz="-1.44197783401368E-08" izz="1.60935945917746E-07" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://ec_dexhand_description/meshes/right/finger1_2.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.866666666666667 0.909803921568627 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://ec_dexhand_description/meshes/right/finger1_2.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="finger1_2" type="revolute">
+    <origin xyz="-0.01725 0.008 0.0947" rpy="0 0 0" />
+    <parent link="base_link" />
+    <child link="finger1_2" />
+    <axis xyz="1 0 0" />
+    <limit lower="-0.34" upper="0.34" effort="0" velocity="0" />
+  </joint>
+  <link name="finger2_2">
+    <inertial>
+      <origin xyz="-0.0016523367335053 0.00436696890029983 0.0211074470600388" rpy="0 0 0" />
+      <mass value="0.0383377943733919" />
+      <inertia ixx="6.32989720642195E-06" ixy="1.17611207161188E-08" ixz="-4.76129112155703E-07" iyy="6.65618334965902E-06" iyz="-6.14859814595056E-09" izz="2.23660154606837E-06" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://ec_dexhand_description/meshes/right/finger_2.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.866666666666667 0.909803921568627 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://ec_dexhand_description/meshes/right/finger_2.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="finger2_2" type="revolute">
+    <origin xyz="0.01125 -0.004025 0" rpy="0 0 0" />
+    <parent link="finger1_2" />
+    <child link="finger2_2" />
+    <axis xyz="0 1 0" />
+    <limit lower="0" upper="1.57" effort="0" velocity="0" />
+  </joint>
+  <link name="finger2_3">
+    <inertial>
+      <origin xyz="-0.00121331299903107 0.00771523489701595 0.0134147321865959" rpy="0 0 0" />
+      <mass value="0.0221303405797" />
+      <inertia ixx="1.78533457152099E-06" ixy="-1.00803831086865E-08" ixz="4.91316892230966E-08" iyy="1.80598649282881E-06" iyz="1.08272169310558E-07" izz="1.05513296904731E-06" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://ec_dexhand_description/meshes/right/finger_3.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.866666666666667 0.909803921568627 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://ec_dexhand_description/meshes/right/finger_3.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="finger2_3" type="revolute">
+    <origin xyz="-0.0020000000000002 -0.00407500000000001 0.041952353926806" rpy="0 0 0" />
+    <parent link="finger2_2" />
+    <child link="finger2_3" />
+    <axis xyz="0 1 0" />
+    <limit lower="-0.09" upper="1.57" effort="0" velocity="0" />
+  </joint>
+  <link name="finger2_4">
+    <inertial>
+      <origin xyz="-0.00107220376258071 0.00800881539991149 0.0117847939269446" rpy="0 0 0" />
+      <mass value="0.0139226258379611" />
+      <inertia ixx="5.50065958120832E-07" ixy="-8.62372977610558E-10" ixz="-2.48378996128547E-08" iyy="6.08536181435328E-07" iyz="2.20070395675933E-09" izz="4.50928459588678E-07" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://ec_dexhand_description/meshes/right/finger_4.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.866666666666667 0.909803921568627 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://ec_dexhand_description/meshes/right/finger_4.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="finger2_4" type="revolute">
+    <origin xyz="0 0 0.027" rpy="0 0 0" />
+    <parent link="finger2_3" />
+    <child link="finger2_4" />
+    <axis xyz="0 -1 0" />
+    <limit lower="-1.57" upper="0.17" effort="0" velocity="0" />
+  </joint>
+  <link name="finger1_3">
+    <inertial>
+      <origin xyz="0.0101456027430588 -0.00189451371706855 -0.00229747091516071" rpy="0 0 0" />
+      <mass value="0.00560020814588682" />
+      <inertia ixx="1.97019471769256E-07" ixy="-7.53329030838269E-09" ixz="9.65566678581434E-09" iyy="2.15067052962724E-07" iyz="-1.44197783401369E-08" izz="1.60935945917746E-07" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://ec_dexhand_description/meshes/right/finger1_3.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.866666666666667 0.909803921568627 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://ec_dexhand_description/meshes/right/finger1_3.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="finger1_3" type="revolute">
+    <origin xyz="-0.01425 -0.012 0.0907" rpy="0 0 0" />
+    <parent link="base_link" />
+    <child link="finger1_3" />
+    <axis xyz="1 0 0" />
+    <limit lower="-0.34" upper="0.34" effort="0" velocity="0" />
+  </joint>
+  <link name="finger3_2">
+    <inertial>
+      <origin xyz="-0.0016523367335053 0.00436696890029983 0.0211074470600388" rpy="0 0 0" />
+      <mass value="0.0383377943733919" />
+      <inertia ixx="6.32989720642195E-06" ixy="1.17611207161188E-08" ixz="-4.76129112155703E-07" iyy="6.65618334965902E-06" iyz="-6.14859814595056E-09" izz="2.23660154606837E-06" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://ec_dexhand_description/meshes/right/finger_2.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.866666666666667 0.909803921568627 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://ec_dexhand_description/meshes/right/finger_2.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="finger3_2" type="revolute">
+    <origin xyz="0.01125 -0.004025 0" rpy="0 0 0" />
+    <parent link="finger1_3" />
+    <child link="finger3_2" />
+    <axis xyz="0 1 0" />
+    <limit lower="0" upper="1.57" effort="0" velocity="0" />
+  </joint>
+  <link name="finger3_3">
+    <inertial>
+      <origin xyz="-0.00121331299903107 0.00771523489701595 0.0134147321865959" rpy="0 0 0" />
+      <mass value="0.0221303405797" />
+      <inertia ixx="1.78533457152099E-06" ixy="-1.00803831086865E-08" ixz="4.91316892230966E-08" iyy="1.80598649282881E-06" iyz="1.08272169310558E-07" izz="1.05513296904731E-06" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://ec_dexhand_description/meshes/right/finger_3.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.866666666666667 0.909803921568627 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://ec_dexhand_description/meshes/right/finger_3.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="finger3_3" type="revolute">
+    <origin xyz="-0.0020000000000002 -0.00407500000000001 0.041952353926806" rpy="0 0 0" />
+    <parent link="finger3_2" />
+    <child link="finger3_3" />
+    <axis xyz="0 1 0" />
+    <limit lower="-0.09" upper="1.57" effort="0" velocity="0" />
+  </joint>
+  <link name="finger3_4">
+    <inertial>
+      <origin xyz="-0.00107220376258071 0.00800881539991149 0.0117847939269446" rpy="0 0 0" />
+      <mass value="0.0139226258379611" />
+      <inertia ixx="5.50065958120832E-07" ixy="-8.62372977610558E-10" ixz="-2.48378996128547E-08" iyy="6.08536181435328E-07" iyz="2.20070395675933E-09" izz="4.50928459588678E-07" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://ec_dexhand_description/meshes/right/finger_4.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.866666666666667 0.909803921568627 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://ec_dexhand_description/meshes/right/finger_4.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="finger3_4" type="revolute">
+    <origin xyz="0 0 0.027" rpy="0 0 0" />
+    <parent link="finger3_3" />
+    <child link="finger3_4" />
+    <axis xyz="0 -1 0" />
+    <limit lower="-1.57" upper="0.17" effort="0" velocity="0" />
+  </joint>
+  <link name="finger1_4">
+    <inertial>
+      <origin xyz="0.0101456027430588 -0.00189451371706855 -0.00229747091516071" rpy="0 0 0" />
+      <mass value="0.00560020814588682" />
+      <inertia ixx="1.97019471769256E-07" ixy="-7.53329030838267E-09" ixz="9.65566678581425E-09" iyy="2.15067052962724E-07" iyz="-1.44197783401368E-08" izz="1.60935945917746E-07" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://ec_dexhand_description/meshes/right/finger1_4.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.866666666666667 0.909803921568627 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://ec_dexhand_description/meshes/right/finger1_4.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="finger1_4" type="revolute">
+    <origin xyz="-0.01325 -0.032 0.0857" rpy="0 0 0" />
+    <parent link="base_link" />
+    <child link="finger1_4" />
+    <axis xyz="1 0 0" />
+    <limit lower="-0.34" upper="0.34" effort="0" velocity="0" />
+  </joint>
+  <link name="finger4_2">
+    <inertial>
+      <origin xyz="-0.0016523367335053 0.00436696890029983 0.0211074470600388" rpy="0 0 0" />
+      <mass value="0.0383377943733919" />
+      <inertia ixx="6.32989720642195E-06" ixy="1.17611207161188E-08" ixz="-4.76129112155703E-07" iyy="6.65618334965902E-06" iyz="-6.14859814595056E-09" izz="2.23660154606837E-06" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://ec_dexhand_description/meshes/right/finger_2.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.866666666666667 0.909803921568627 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://ec_dexhand_description/meshes/right/finger_2.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="finger4_2" type="revolute">
+    <origin xyz="0.01125 -0.004025 0" rpy="0 0 0" />
+    <parent link="finger1_4" />
+    <child link="finger4_2" />
+    <axis xyz="0 1 0" />
+    <limit lower="0" upper="1.57" effort="0" velocity="0" />
+  </joint>
+  <link name="finger4_3">
+    <inertial>
+      <origin xyz="-0.00121331299903107 0.00771523489701595 0.0134147321865959" rpy="0 0 0" />
+      <mass value="0.0221303405797" />
+      <inertia ixx="1.78533457152099E-06" ixy="-1.00803831086865E-08" ixz="4.91316892230966E-08" iyy="1.80598649282881E-06" iyz="1.08272169310558E-07" izz="1.05513296904731E-06" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://ec_dexhand_description/meshes/right/finger_3.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.866666666666667 0.909803921568627 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://ec_dexhand_description/meshes/right/finger_3.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="finger4_3" type="revolute">
+    <origin xyz="-0.0020000000000002 -0.00407500000000001 0.041952353926806" rpy="0 0 0" />
+    <parent link="finger4_2" />
+    <child link="finger4_3" />
+    <axis xyz="0 1 0" />
+    <limit lower="-0.09" upper="1.57" effort="0" velocity="0" />
+  </joint>
+  <link name="finger4_4">
+    <inertial>
+      <origin xyz="-0.00107220376258071 0.00800881539991149 0.0117847939269446" rpy="0 0 0" />
+      <mass value="0.0139226258379611" />
+      <inertia ixx="5.50065958120832E-07" ixy="-8.62372977610558E-10" ixz="-2.48378996128547E-08" iyy="6.08536181435328E-07" iyz="2.20070395675933E-09" izz="4.50928459588678E-07" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://ec_dexhand_description/meshes/right/finger_4.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.866666666666667 0.909803921568627 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://ec_dexhand_description/meshes/right/finger_4.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="finger4_4" type="revolute">
+    <origin xyz="0 0 0.027" rpy="0 0 0" />
+    <parent link="finger4_3" />
+    <child link="finger4_4" />
+    <axis xyz="0 -1 0" />
+    <limit lower="-1.57" upper="0.17" effort="0" velocity="0" />
+  </joint>
+</robot>
