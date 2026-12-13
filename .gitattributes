@@ -1,0 +1,10 @@
+# Auto detect text files and perform LF normalization
+* text=auto
+
+# Preserve deployment and simulation assets byte for byte.
+*.onnx binary
+*.npz binary
+*.STL binary
+*.stl binary
+*.msh binary
+*.ttc binary
