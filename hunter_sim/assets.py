@@ -84,6 +84,12 @@ def load_model(assets: DeployAssets, joint_names: tuple[str, ...]) -> mj.MjModel
         actuator.forcelimited = True
         actuator.forcerange = (-limit, limit)
 
+    # AMP applies these mesh-foot contact settings when it loads Hunter130.
+    for geom in spec.geoms:
+        if geom.name in ("left_foot_collision", "right_foot_collision"):
+            geom.condim = 3
+            geom.priority = 1
+
     style_robot(spec)
     if assets.robot == DEXHAND_ROBOT:
         mount_hands(spec)

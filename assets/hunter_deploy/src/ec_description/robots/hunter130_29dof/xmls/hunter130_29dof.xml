@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: BSD-3-Clause -->
 <mujoco model="hunter130_29dof">
   <!-- Hunter130 29DoF with Hunter130S forearms mounted at the Hunter130 elbow axes. See ../README.md for sources and license. -->
-  <compiler angle="radian" autolimits="true" inertiafromgeom="false" />
+  <compiler angle="radian" meshdir="meshes" autolimits="true" inertiafromgeom="false" />
   <default>
     <default class="visual">
       <geom type="mesh" density="0" contype="0" conaffinity="0" group="2" rgba="0.8 0.8 0.82 1" />
@@ -12,36 +12,36 @@
     </default>
   </default>
   <asset>
-    <mesh name="pelvis" file="../../hunter130_25dof/xmls/meshes/pelvis.msh" />
-    <mesh name="left_hip_pitch_link" file="../../hunter130_25dof/xmls/meshes/left_hip_pitch_link.STL" />
-    <mesh name="left_hip_roll_link" file="../../hunter130_25dof/xmls/meshes/left_hip_roll_link.STL" />
-    <mesh name="left_hip_yaw_link" file="../../hunter130_25dof/xmls/meshes/left_hip_yaw_link.msh" />
-    <mesh name="left_knee_link" file="../../hunter130_25dof/xmls/meshes/left_knee_link.STL" />
-    <mesh name="left_ankle_pitch_link" file="../../hunter130_25dof/xmls/meshes/left_ankle_pitch_link.STL" />
-    <mesh name="left_ankle_roll_link" file="../../hunter130_25dof/xmls/meshes/left_ankle_roll_link.STL" />
-    <mesh name="right_hip_pitch_link" file="../../hunter130_25dof/xmls/meshes/right_hip_pitch_link.STL" />
-    <mesh name="right_hip_roll_link" file="../../hunter130_25dof/xmls/meshes/right_hip_roll_link.STL" />
-    <mesh name="right_hip_yaw_link" file="../../hunter130_25dof/xmls/meshes/right_hip_yaw_link.msh" />
-    <mesh name="right_knee_link" file="../../hunter130_25dof/xmls/meshes/right_knee_link.STL" />
-    <mesh name="right_ankle_pitch_link" file="../../hunter130_25dof/xmls/meshes/right_ankle_pitch_link.STL" />
-    <mesh name="right_ankle_roll_link" file="../../hunter130_25dof/xmls/meshes/right_ankle_roll_link.STL" />
-    <mesh name="waist_yaw_link" file="../../hunter130_25dof/xmls/meshes/waist_yaw_link.msh" />
-    <mesh name="waist_roll_link" file="../../hunter130_25dof/xmls/meshes/waist_roll_link.STL" />
-    <mesh name="torso_link" file="../../hunter130_25dof/xmls/meshes/torso_link.msh" />
-    <mesh name="left_shoulder_pitch_link" file="../../hunter130_25dof/xmls/meshes/left_shoulder_pitch_link.STL" />
-    <mesh name="left_shoulder_roll_link" file="../../hunter130_25dof/xmls/meshes/left_shoulder_roll_link.STL" />
-    <mesh name="left_shoulder_yaw_link" file="../../hunter130_25dof/xmls/meshes/left_shoulder_yaw_link.STL" />
-    <mesh name="left_elbow_link" file="../../hunter130s/xmls/assets/left_elbow_link.STL" />
-    <mesh name="right_shoulder_pitch_link" file="../../hunter130_25dof/xmls/meshes/right_shoulder_pitch_link.STL" />
-    <mesh name="right_shoulder_roll_link" file="../../hunter130_25dof/xmls/meshes/right_shoulder_roll_link.STL" />
-    <mesh name="right_shoulder_yaw_link" file="../../hunter130_25dof/xmls/meshes/right_shoulder_yaw_link.STL" />
-    <mesh name="right_elbow_link" file="../../hunter130s/xmls/assets/right_elbow_link.STL" />
-    <mesh name="left_wrist_roll_link" file="../../hunter130s/xmls/assets/left_wrist_roll_link.STL" />
-    <mesh name="left_wrist_pitch_link" file="../../hunter130s/xmls/assets/left_wrist_pitch_link.STL" />
-    <mesh name="left_wrist_yaw_link" file="../../hunter130s/xmls/assets/left_wrist_yaw_link.STL" />
-    <mesh name="right_wrist_roll_link" file="../../hunter130s/xmls/assets/right_wrist_roll_link.STL" />
-    <mesh name="right_wrist_pitch_link" file="../../hunter130s/xmls/assets/right_wrist_pitch_link.STL" />
-    <mesh name="right_wrist_yaw_link" file="../../hunter130s/xmls/assets/right_wrist_yaw_link.STL" />
+    <mesh name="pelvis" file="pelvis.msh" />
+    <mesh name="left_hip_pitch_link" file="left_hip_pitch_link.STL" />
+    <mesh name="left_hip_roll_link" file="left_hip_roll_link.STL" />
+    <mesh name="left_hip_yaw_link" file="left_hip_yaw_link.msh" />
+    <mesh name="left_knee_link" file="left_knee_link.STL" />
+    <mesh name="left_ankle_pitch_link" file="left_ankle_pitch_link.STL" />
+    <mesh name="left_ankle_roll_link" file="left_ankle_roll_link.STL" />
+    <mesh name="right_hip_pitch_link" file="right_hip_pitch_link.STL" />
+    <mesh name="right_hip_roll_link" file="right_hip_roll_link.STL" />
+    <mesh name="right_hip_yaw_link" file="right_hip_yaw_link.msh" />
+    <mesh name="right_knee_link" file="right_knee_link.STL" />
+    <mesh name="right_ankle_pitch_link" file="right_ankle_pitch_link.STL" />
+    <mesh name="right_ankle_roll_link" file="right_ankle_roll_link.STL" />
+    <mesh name="waist_yaw_link" file="waist_yaw_link.msh" />
+    <mesh name="waist_roll_link" file="waist_roll_link.STL" />
+    <mesh name="torso_link" file="torso_link.msh" />
+    <mesh name="left_shoulder_pitch_link" file="left_shoulder_pitch_link.STL" />
+    <mesh name="left_shoulder_roll_link" file="left_shoulder_roll_link.STL" />
+    <mesh name="left_shoulder_yaw_link" file="left_shoulder_yaw_link.STL" />
+    <mesh name="left_elbow_link" file="left_elbow_link.STL" />
+    <mesh name="right_shoulder_pitch_link" file="right_shoulder_pitch_link.STL" />
+    <mesh name="right_shoulder_roll_link" file="right_shoulder_roll_link.STL" />
+    <mesh name="right_shoulder_yaw_link" file="right_shoulder_yaw_link.STL" />
+    <mesh name="right_elbow_link" file="right_elbow_link.STL" />
+    <mesh name="left_wrist_roll_link" file="left_wrist_roll_link.STL" />
+    <mesh name="left_wrist_pitch_link" file="left_wrist_pitch_link.STL" />
+    <mesh name="left_wrist_yaw_link" file="left_wrist_yaw_link.STL" />
+    <mesh name="right_wrist_roll_link" file="right_wrist_roll_link.STL" />
+    <mesh name="right_wrist_pitch_link" file="right_wrist_pitch_link.STL" />
+    <mesh name="right_wrist_yaw_link" file="right_wrist_yaw_link.STL" />
   </asset>
   <worldbody>
     <body name="pelvis" pos="0 0 0.68">
