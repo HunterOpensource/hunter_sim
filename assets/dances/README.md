@@ -20,12 +20,13 @@
 
 `library.json` 保存显示顺序、名称及原始帧数和帧率。每款机身目录下的 NPZ 含 50 Hz 的 `position`、`rotation`、`translation` 和对应策略的 `joint_names`。参考回放使用平移数据，策略跟踪中的实际位移由物理仿真产生。灵巧手版复用 Hunter130S。
 
-[data/SKILLS](../../../data/SKILLS/) 中的 `Mimic` 和 `BACKFLIP` 两个子目录每款机型共 11 个动作，当前数据和播放文件的关节角、根姿态与平移逐帧一致。播放使用独立的 `skills.onnx`，不改变实时动捕的通用模型。
+每款机型的 11 段播放文件均随仓库提供，见 [Hunter130 25DoF](hunter130_25dof/)、[Hunter130 29DoF](hunter130_29dof/) 和 [Hunter130S](hunter130s/)。播放使用独立的 `skills.onnx`，不改变实时动捕的通用模型。
 
 后空翻共 356 帧。以 0 为起点，第 0～100 帧和第 255～355 帧分别保持对应机型的 AMP 零速度站姿 2 秒，第 128～216 帧保留原始起跳、腾空和落地缓冲轨迹。`returns_to_idle` 表示轨迹已包含回站，正常播完即可切回行走，提前停止仍使用常规恢复流程。旧训练清单记录的是原始 321 帧文件的校验值，重新导入该轮策略时请用 `--policies-only` 保留新版动作。
 
 ```bash
-../supermimic/.venv/bin/python tools/import_skills.py ../supermimic/logs/skills-25000-20261213-144421 --policies-only
+# 可选，在仓库根目录导入自己的动作库策略，归档要求见主 README
+python3 tools/import_skills.py /path/to/skills-run --policies-only
 .venv/bin/python -m unittest tests.test_dances -v
 ```
 
@@ -36,4 +37,4 @@
 - 震感舞、霹雳舞来自 [Kyry10](https://huggingface.co/Kyry10) 发布的舞蹈数据集，选用 AIST++ heldout 编舞。引用 Shuhei Tsuchida、Satoru Fukayama、Masahiro Hamasaki 和 Masataka Goto 的《AIST Dance Video Database: Multi-genre, Multi-dancer, and Multi-camera Database for Dance Information Processing》，ISMIR 2019。再分发时保留引用要求，商业使用参阅 [AIST 条款](https://aistdancedb.ongaaccel.jp/terms_of_use/)。
 - 曳步舞、西海岸舞及长篇舞蹈组合来自 [Mitch Chaiet](https://huggingface.co/exptech) 于 2026 年发布的动作数据集，采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。前两段由 Jasmine Coro 表演，长篇由 Mitch Chaiet 表演。使用重定向后的 CSV。
 - 五段徒手武术来自 Zhongxiang Lei、Lulu Cao 等的 [KungfuAthleteBot](https://huggingface.co/datasets/LuluCao/KungfuAthleteBot)，选用 `org_smooth/ground_smoothed` 场景，场景号依次为 235、918、1315、1422、1307。数据仓库标注 [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0)，参见[项目论文](https://arxiv.org/abs/2602.13656)。
-- 上述十段轨迹都经过重采样、关节重定向和平滑。保留的是所选场景的完整时段，部分武术场景为套路选段。两段太极是不同录制。后空翻直接取自本地 `data/SKILLS/BACKFLIP/<机型>/backflip.npz`。
+- 上述十段轨迹都经过重采样、关节重定向和平滑。保留的是所选场景的完整时段，部分武术场景为套路选段。两段太极是不同录制。后空翻来自 SKILLS 的 BACKFLIP 动作，每款机型的播放文件均为 `backflip.npz`。

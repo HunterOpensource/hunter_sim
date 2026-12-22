@@ -72,7 +72,7 @@ sim.set_hand_targets({"left_hand_finger_2": 0.6, "right_hand_thumb_1": -0.3})
 
 ### 当前仿真策略
 
-本机保留了 `/home/milkyway/docker/policy` 中的行走和实时动捕策略。动作库使用针对 SKILLS 的 11 段示例继续训练的专用 SuperMimic 策略。各机身新增 25,000 个训练迭代，表内最后一列为原权重步数加本轮迭代数。Hunter130S 灵巧手版与 Hunter130S 共用机身策略。
+仓库自带行走、实时动捕和动作库策略。动作库使用针对 11 段示例继续训练的专用 SuperMimic 策略。各机身新增 25,000 个训练迭代，表内最后一列为原权重步数加本轮迭代数。Hunter130S 灵巧手版与 Hunter130S 共用机身策略。
 
 | 机型 | AMP 行走检查点 | 实时动捕步数 | 动作库累计步数 |
 | --- | --- | ---: | ---: |
@@ -82,13 +82,13 @@ sim.set_hand_targets({"left_hand_finger_2": 0.6, "right_hand_thumb_1": -0.3})
 
 AMP 使用各自中断前最后保存的版本，按训练配置使用 4 帧时间顺序观测、20 ms 控制周期，不额外裁剪网络动作。SuperMimic 使用三个已完成任务的 `final/policy_motion.onnx`，按 50 Hz 的外部参考轨迹每隔 2 帧取样，共取 10 帧。
 
-部署文件位于 `assets/hunter_deploy/src/ec_controller/config/policy/<机身型号>/`。其中 `amp.onnx` 对应键盘和遥控器行走，`mimic.onnx` 对应实时动捕，`skills.onnx` 对应动作库的策略跟踪和回站。新增检查点位于 [本地训练目录](../supermimic/logs/skills-25000-20261213-144421/README.md) 各机型的 `final/` 下。
+在[策略目录](assets/hunter_deploy/src/ec_controller/config/policy/)中选择机身型号。`amp.onnx` 对应键盘和遥控器行走，`mimic.onnx` 对应实时动捕，`skills.onnx` 对应动作库的策略跟踪和回站。运行仿真无需下载训练检查点。
 
-如需重新导入，在工程目录执行以下命令，完成后重启仿真。导入环境需要 ONNX 和 PyYAML，仿真运行环境只需要 ONNX Runtime。
+如需替换策略，在仓库根目录按需运行对应命令，完成后重启仿真。请将示例路径换成自己的归档目录。导入环境需安装 NumPy、ONNX 和 PyYAML。行走和动捕归档应包含 `SHA256SUMS`，动作库归档应包含 `manifest.json`、各机型的 `verification.json` 和 `final/`。
 
 ```bash
-../supermimic/.venv/bin/python tools/import_trained.py /home/milkyway/docker/policy
-../supermimic/.venv/bin/python tools/import_skills.py ../supermimic/logs/skills-25000-20261213-144421 --policies-only
+python3 tools/import_trained.py /path/to/policy-archive
+python3 tools/import_skills.py /path/to/skills-run --policies-only
 ```
 
 导入工具先核对归档校验和、关节顺序、观测维度和控制周期，再更新对应的部署文件。导入时只补充仿真需要的元数据，保留原始计算图和权重。`tools/import_amp.py` 和 `tools/import_policies.py` 适用于其他归档格式。
