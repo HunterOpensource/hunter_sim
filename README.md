@@ -6,8 +6,7 @@ hunter_sim 是用于 Hunter130 系列的 MuJoCo 桌面仿真应用，运行于 U
 | --- | --- | --- |
 | Hunter130S（默认） | `--robot hunter130s` | 29 个关节，每侧手腕有三个自由度 |
 | Hunter130S · 灵巧手 | `--robot hunter130s_dexhand` | 29 个机身关节，左右 EC-DexHand v2 各 21 个手指关节 |
-| Hunter130 原厂版 | `--robot hunter130_25dof` | 25 个关节，每侧手腕可滚转 |
-| Hunter130 29 自由度版 | `--robot hunter130_29dof` | Hunter130 机身与上臂，在肘关节处接入 Hunter130S 小臂 |
+| Hunter130 | `--robot hunter130` | 25 个关节，每侧手腕可滚转 |
 
 Hunter 机身由 50 Hz 的 AMP 行走策略或 GenCoord SuperMimic 动捕策略控制。灵巧手版复用 Hunter130S 的 29 关节策略和动作轨迹，手指由独立的位置伺服控制。
 
@@ -24,10 +23,10 @@ python3 -m venv .venv
 ./run.sh
 ```
 
-资源随仓库提供。Hunter130S 机器人模型来自部署仓库版本 `2d4a85f09f8f`，两款 Hunter130 的模型与电机参数来自 [HunterOpensource/amp](https://github.com/HunterOpensource/amp/tree/053c6dd627976faba39cf24b53c44d91cd545266/src/assets/robots)。可在启动时直接指定型号。
+资源随仓库提供。Hunter130S 机器人模型来自部署仓库版本 `2d4a85f09f8f`，Hunter130 的模型与电机参数来自 [HunterOpensource/amp](https://github.com/HunterOpensource/amp/tree/053c6dd627976faba39cf24b53c44d91cd545266/src/assets/robots)。可在启动时直接指定型号。
 
 ```bash
-./run.sh --robot hunter130_25dof
+./run.sh --robot hunter130
 ```
 
 `--deploy` 可覆盖整个部署资源根目录。该目录须包含所选型号的模型、网格和 `motors.json`。还需在 `src/ec_controller/config/policy/<机身型号>/` 下提供配套的 `amp.onnx` 和 `mimic.onnx`。动作库优先加载同目录下的 `skills.onnx`，自定义部署缺少该文件时沿用 `mimic.onnx`。
@@ -77,10 +76,9 @@ sim.set_hand_targets({"left_hand_finger_2": 0.6, "right_hand_thumb_1": -0.3})
 | 机型 | AMP 行走检查点 | 实时动捕步数 | 动作库累计步数 |
 | --- | --- | ---: | ---: |
 | Hunter130S | `model_20800.pt` | 280,540 | 305,540 |
-| Hunter130 25DoF | `model_23700.pt` | 307,648 | 332,648 |
-| Hunter130 29DoF | `model_22200.pt` | 289,230 | 314,230 |
+| Hunter130 | `model_23700.pt` | 307,648 | 332,648 |
 
-AMP 使用各自中断前最后保存的版本，按训练配置使用 4 帧时间顺序观测、20 ms 控制周期，不额外裁剪网络动作。SuperMimic 使用三个已完成任务的 `final/policy_motion.onnx`，按 50 Hz 的外部参考轨迹每隔 2 帧取样，共取 10 帧。
+AMP 使用各自中断前最后保存的版本，按训练配置使用 4 帧时间顺序观测、20 ms 控制周期，不额外裁剪网络动作。SuperMimic 使用两个已完成任务的 `final/policy_motion.onnx`，按 50 Hz 的外部参考轨迹每隔 2 帧取样，共取 10 帧。
 
 在[策略目录](assets/hunter_deploy/src/ec_controller/config/policy/)中选择机身型号。`amp.onnx` 对应键盘和遥控器行走，`mimic.onnx` 对应实时动捕，`skills.onnx` 对应动作库的策略跟踪和回站。运行仿真无需下载训练检查点。
 
@@ -129,7 +127,7 @@ cd hunter_sim
 
 ### AMP 速度范围
 
-键盘使用固定速度。遥控器保留三款 Hunter 机身共同的 AMP 最终训练范围，取自训练归档的 `config/env.yaml` 中 `curriculum.command_vel.params.velocity_stages` 的最后一阶段。灵巧手版沿用 Hunter130S 的范围。
+键盘使用固定速度。遥控器保留两款 Hunter 机身共同的 AMP 最终训练范围，取自训练归档的 `config/env.yaml` 中 `curriculum.command_vel.params.velocity_stages` 的最后一阶段。灵巧手版沿用 Hunter130S 的范围。
 
 | 机身坐标系指令 | AMP 训练范围 | 键盘目标速度 |
 | --- | --- | --- |

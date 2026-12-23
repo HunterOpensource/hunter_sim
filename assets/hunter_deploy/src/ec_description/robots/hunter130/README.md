@@ -1,4 +1,4 @@
-# Hunter130 25DoF
+# Hunter130
 
 The original URDF and STL meshes come from EncosTech at [revision e97e7db4](https://github.com/EncosTech/hunter130_hardware/tree/e97e7db4c9fcedb6fa9871b72896e7d866e643c2/URDF).
 
@@ -17,7 +17,7 @@ waist, and mesh collision shapes for the arms and feet.
 
 The simulator bundles the MJCF and the meshes it references from
 HunterOpensource/amp at revision `053c6dd62797`. Its `motors.json` follows the
-25DoF configuration in that revision, using the Hunter130 motor parameters
+Hunter130 configuration in that revision, using the motor parameters
 for the 25 installed joints and the effort limits from this MJCF.
 
 ## Licensing

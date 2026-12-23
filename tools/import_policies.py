@@ -1,4 +1,4 @@
-"""Import the three Hunter AMP / SuperMimic training bundles for offline inference."""
+"""Import the Hunter AMP / SuperMimic training bundles for offline inference."""
 
 import argparse
 import hashlib
@@ -16,7 +16,7 @@ import torch
 from torch import nn
 
 ROOT = Path(__file__).resolve().parents[1]
-ROBOTS = {"hunter130s": 0.676, "hunter130_25dof": 0.651, "hunter130_29dof": 0.651}
+ROBOTS = {"hunter130s": 0.676, "hunter130": 0.651}
 
 
 def mlp(state, prefix, widths):

@@ -14,8 +14,7 @@ DEFAULT_DEPLOY = PROJECT_ROOT / "assets/hunter_deploy"
 DEFAULT_ROBOT = "hunter130s"
 BODY_LABELS = {
     "hunter130s": "Hunter130S",
-    "hunter130_25dof": "Hunter130 · 25 自由度",
-    "hunter130_29dof": "Hunter130 · 29 自由度",
+    "hunter130": "Hunter130",
 }
 
 ROBOT_LABELS = {
@@ -60,7 +59,7 @@ def load_model(assets: DeployAssets, joint_names: tuple[str, ...]) -> mj.MjModel
         if joint.type == mj.mjtJoint.mjJNT_HINGE
     }
     if (
-        len(joint_names) != (25 if assets.robot == "hunter130_25dof" else 29)
+        len(joint_names) != (25 if assets.robot == "hunter130" else 29)
         or set(joint_names) != hinges.keys()
         or hinges.keys() != motors.keys()
     ):

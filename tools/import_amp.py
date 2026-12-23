@@ -14,8 +14,7 @@ import yaml
 DEPLOY = Path(__file__).resolve().parents[1] / "assets/hunter_deploy/src"
 TASKS = {
     "hunter130s": "Hunter130S-AMP-Flat",
-    "hunter130_25dof": "Hunter130-25DoF-AMP-Flat",
-    "hunter130_29dof": "Hunter130-29DoF-AMP-Flat",
+    "hunter130": "Hunter130-AMP-Flat",
 }
 
 

@@ -14,8 +14,7 @@ class RobotVariantTests(unittest.TestCase):
         for robot, limit in (
             ("hunter130s", None),
             ("hunter130s", 10.0),  # Also exercise optional clipping on older exports.
-            ("hunter130_25dof", None),
-            ("hunter130_29dof", None),
+            ("hunter130", None),
         ):
             with self.subTest(robot=robot):
                 policy = AmpPolicy(DeployAssets(DEFAULT_DEPLOY, robot))
@@ -39,8 +38,7 @@ class RobotVariantTests(unittest.TestCase):
     def test_bundled_robots(self):
         for robot, count, amp_task, amp_step, mimic_step in (
             ("hunter130s", 29, "Hunter130S-AMP-Flat", 20800, 280540),
-            ("hunter130_25dof", 25, "Hunter130-25DoF-AMP-Flat", 23700, 307648),
-            ("hunter130_29dof", 29, "Hunter130-29DoF-AMP-Flat", 22200, 289230),
+            ("hunter130", 25, "Hunter130-AMP-Flat", 23700, 307648),
         ):
             with self.subTest(robot=robot):
                 self.check_simulation(

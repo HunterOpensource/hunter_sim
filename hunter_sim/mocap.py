@@ -312,7 +312,7 @@ class MocapTracking:
         self.lower, self.upper = model.jnt_range[joints].T
         self.stand = position.clip(self.lower, self.upper)
         self.stand_rotation = rotation.copy()
-        # On the factory Hunter130 the hand is part of the wrist roll link.
+        # On Hunter130, the hand is part of the wrist roll link.
         hand_links = []
         self.bodies = []
         for bone, link in TARGETS:
