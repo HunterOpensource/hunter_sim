@@ -12,6 +12,7 @@ from PySide6.QtWidgets import QApplication, QScrollArea, QSlider
 
 from hunter_sim.__main__ import configure_opengl
 from hunter_sim.assets import DEFAULT_DEPLOY, DeployAssets
+from hunter_sim.dexhand import DEXHAND_ROBOT
 from hunter_sim.simulation import Simulation
 from hunter_sim.theme import STYLESHEET
 from hunter_sim.viewport import RenderPose
@@ -89,6 +90,59 @@ class WindowTests(unittest.TestCase):
         )
         window.reset_scene()
         self.assertEqual([v.text() for v in window.command_values], ["0.00"] * 3)
+
+    def test_glove_only_in_dexhand_mocap_modes(self):
+        self.window.mode_tabs.setCurrentIndex(self.window.mocap_tab)
+        self.assertTrue(self.window.glove_card.isHidden())
+        with patch.object(self.window.glove, "listen") as listen:
+            self.window.toggle_glove()
+            listen.assert_not_called()
+
+        sim = Simulation(DeployAssets(DEFAULT_DEPLOY, DEXHAND_ROBOT))
+        window = MainWindow(sim)
+        self.addCleanup(window.close)
+        window.timer.stop()
+        window.glove_port.setMinimum(0)
+        window.glove_port.setValue(0)  # Let the OS choose an unused loopback port.
+
+        def check_inactive():
+            self.assertTrue(window.glove_card.isHidden())
+            self.assertIsNone(window.glove.server)
+            self.assertFalse(window.glove_hands)
+            np.testing.assert_array_equal(sim.data.ctrl[sim.hand_ids], 0)
+            with patch.object(window.glove, "listen") as listen:
+                window.toggle_glove()
+                listen.assert_not_called()
+
+        check_inactive()
+        window.mode_tabs.setCurrentIndex(window.mocap_tab)
+        self.assertFalse(window.glove_card.isHidden())
+        window.glove_button.click()
+        self.assertIsNotNone(window.glove.server)
+        points = [[0, 0, 0]] + [
+            [0.02 * (finger - 2), 0.06 + 0.02 * joint, 0.01 * joint]
+            for finger in range(5)
+            for joint in range(4)
+        ]
+        hand = {"enabled": True, "connected": True, "mediapipe": points}
+        with patch.object(window.glove, "poll", return_value={"left": hand}):
+            window.poll_glove(1.0)
+        self.assertIn("left", window.glove_hands)
+        self.assertTrue(np.any(sim.data.ctrl[sim.hand_ids]))
+        window.mode_tabs.setCurrentIndex(window.dance_tab)
+        check_inactive()
+
+        window.mode_tabs.setCurrentIndex(window.radio_tab)
+        check_inactive()
+        window.apply_radio_mode(5)  # CH7
+        self.assertFalse(window.glove_card.isHidden())
+        window.glove_button.click()
+        self.assertIsNotNone(window.glove.server)
+        sim.set_hand_targets({"right_hand_finger_2": 0.6})
+        window.apply_radio_mode(3)  # CH5
+        check_inactive()
+        window.mode_tabs.setCurrentIndex(window.mocap_tab)
+        self.assertIsNone(window.glove.server)
 
     def test_keyboard_fixed_speeds_and_opposite_pairs(self):
         window = self.window

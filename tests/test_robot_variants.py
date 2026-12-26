@@ -1,15 +1,38 @@
+import hashlib
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 import numpy as np
 
 from hunter_sim.assets import DEFAULT_DEPLOY, DeployAssets
-from hunter_sim.policies import AmpPolicy
+from hunter_sim.policies import AmpPolicy, MimicPolicy
 from hunter_sim.rebocap import BONES, PoseFrame
 from hunter_sim.simulation import Simulation
 
 
 class RobotVariantTests(unittest.TestCase):
+    def test_incompatible_mimic_reference_windows(self):
+        assets = DeployAssets(DEFAULT_DEPLOY)
+        names = AmpPolicy(assets).names
+        metadata = MimicPolicy(assets, names).metadata
+        for key, value in (
+            ("reference_stride", "5"),
+            ("goal_frame_stride", "5"),
+            ("goal_frame_offsets", "0,2,4,6,8,10,12,14,16,19"),
+            ("reference_frames", "2"),
+        ):
+            with (
+                self.subTest(key=key),
+                patch("hunter_sim.policies.cpu_session") as load,
+            ):
+                session = load.return_value
+                session.get_modelmeta.return_value.custom_metadata_map = {
+                    **metadata,
+                    key: value,
+                }
+                with self.assertRaisesRegex(ValueError, "s2"):
+                    MimicPolicy(assets, names)
+
     def test_action_limits_and_history(self):
         for robot, limit in (
             ("hunter130s", None),
@@ -36,9 +59,21 @@ class RobotVariantTests(unittest.TestCase):
                 np.testing.assert_array_equal(policy.history[:, -n:], 0)
 
     def test_bundled_robots(self):
-        for robot, count, amp_task, amp_step, mimic_step in (
-            ("hunter130s", 29, "Hunter130S-AMP-Flat", 20800, 280540),
-            ("hunter130", 25, "Hunter130-AMP-Flat", 23700, 307648),
+        for robot, count, amp_task, amp_step, mimic_sha256 in (
+            (
+                "hunter130s",
+                29,
+                "Hunter130S-AMP-Flat",
+                20800,
+                "98d9366d8b90c41fc285f10146622907296326218e95741ae5ffe0abb566bd2e",
+            ),
+            (
+                "hunter130",
+                25,
+                "Hunter130-AMP-Flat",
+                23700,
+                "81efd0f3fd8720858f9458eab193a3cb053cbd706e931a1a51a5fbeaf0f5e02d",
+            ),
         ):
             with self.subTest(robot=robot):
                 self.check_simulation(
@@ -46,10 +81,10 @@ class RobotVariantTests(unittest.TestCase):
                     count,
                     amp_task,
                     amp_step,
-                    mimic_step,
+                    mimic_sha256,
                 )
 
-    def check_simulation(self, assets, count, amp_task, amp_step, mimic_step):
+    def check_simulation(self, assets, count, amp_task, amp_step, mimic_sha256):
         sim = Simulation(assets)
         self.assertEqual(sim.model.nu, count)
         self.assertEqual(sim.amp.names, sim.mimic.names)
@@ -62,9 +97,12 @@ class RobotVariantTests(unittest.TestCase):
             sim.amp.metadata["run_path"], f"{amp_task}/model_{amp_step}.pt"
         )
         self.assertEqual(sim.mimic.metadata["robot"], assets.robot)
-        self.assertEqual(int(sim.mimic.metadata["checkpoint_step"]), mimic_step)
-        for policy in (sim.amp, sim.mimic):
-            self.assertRegex(policy.metadata["source_sha256"], r"^[0-9a-f]{64}$")
+        self.assertEqual(sim.mimic.metadata["checkpoint_step"], "450000")
+        self.assertRegex(sim.amp.metadata["source_sha256"], r"^[0-9a-f]{64}$")
+        with assets.policy("mimic").open("rb") as model:
+            self.assertEqual(
+                hashlib.file_digest(model, "sha256").hexdigest(), mimic_sha256
+            )
         np.testing.assert_array_equal(sim.mimic.offsets, np.arange(0, 20, 2))
 
         for direction, limit in ((1, [2, 1, 3]), (-1, [-1, -1, -3])):
@@ -84,6 +122,7 @@ class RobotVariantTests(unittest.TestCase):
         sim.step(command)
         neutral = PoseFrame(dict.fromkeys(BONES, (1, 0, 0, 0)), 0.0)
         sim.start_mocap(neutral)
+        np.testing.assert_allclose(sim.mocap.reference_times, np.arange(10) * 0.04)
         for _ in range(50):
             frame = PoseFrame(neutral.rotations, sim.data.time)
             sim.mocap.capture(frame)

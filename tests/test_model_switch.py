@@ -31,7 +31,9 @@ class ModelSwitchTests(unittest.TestCase):
         original.root[0] = 2.0
 
         selector = window.robot_selector
-        selector.setCurrentIndex(selector.findData("hunter130"))
+        self.assertEqual(selector.currentData(), "hunter130")
+        self.assertEqual(original.model.nu, 25)
+        selector.setCurrentIndex(selector.findData("hunter130s"))
         self.assertIsNotNone(window.loader)
         self.assertIs(window.sim, original)
         deadline = monotonic() + 60
@@ -40,15 +42,15 @@ class ModelSwitchTests(unittest.TestCase):
         self.assertIsNone(window.loader)
         window.timer.stop()
         selected = window.sim
-        self.assertEqual(selected.model.nu, 25)
+        self.assertEqual(selected.model.nu, 29)
         self.assertEqual(selected.model.mesh_facenum.sum(), selected.model.nmeshface)
 
-        selector.setCurrentIndex(selector.findData("hunter130s"))
+        selector.setCurrentIndex(selector.findData("hunter130"))
         self.assertIsNone(window.loader)
         self.assertIs(window.sim, original)
         self.assertIs(viewport.render_context, original_renderer)
         self.assertEqual(window.sim.root[0], 0)
-        selector.setCurrentIndex(selector.findData("hunter130"))
+        selector.setCurrentIndex(selector.findData("hunter130s"))
         self.assertIs(window.sim, selected)
 
         # Compare the staged uploads with MuJoCo's regular full-model renderer.

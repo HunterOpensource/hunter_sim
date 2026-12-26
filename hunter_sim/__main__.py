@@ -41,7 +41,7 @@ def main() -> int:
         "--robot",
         choices=ROBOT_LABELS,
         default=DEFAULT_ROBOT,
-        help="启动时加载的机器人型号",
+        help="启动时加载的机器人型号（默认 %(default)s）",
     )
     parser.add_argument(
         "--deploy",

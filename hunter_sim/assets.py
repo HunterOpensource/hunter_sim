@@ -11,10 +11,10 @@ from .dexhand import DEXHAND_ROBOT, mount_hands
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_DEPLOY = PROJECT_ROOT / "assets/hunter_deploy"
-DEFAULT_ROBOT = "hunter130s"
+DEFAULT_ROBOT = "hunter130"
 BODY_LABELS = {
-    "hunter130s": "Hunter130S",
     "hunter130": "Hunter130",
+    "hunter130s": "Hunter130S",
 }
 
 ROBOT_LABELS = {

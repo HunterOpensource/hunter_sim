@@ -44,13 +44,6 @@ class Simulation:
         self.amp = AmpPolicy(assets)
         self.joint_names = self.amp.names
         self.mimic = MimicPolicy(assets, self.joint_names)
-        # Keep the general tracker for live mocap and use the fine-tuned
-        # tracker for library clips, including their return to standing.
-        self.skills = (
-            MimicPolicy(assets, self.joint_names, policy="skills")
-            if assets.policy("skills").is_file()
-            else self.mimic
-        )
         self.model = load_model(assets, self.joint_names)
         self.data = mj.MjData(self.model)
         self.pelvis = self.model.body("pelvis").id
@@ -65,7 +58,7 @@ class Simulation:
         self.actuators = [self.model.actuator(name).id for name in self.joint_names]
         self.stand = self.amp.stand
         self.stand_height = float(
-            self.amp.metadata.get("stand_height", self.mimic.stand_height)
+            self.amp.metadata.get("stand_height") or self.mimic.metadata["stand_height"]
         )
         self.hand_actuators: dict[str, int] = {}
         for i in range(self.model.nu):
@@ -104,6 +97,10 @@ class Simulation:
         lower, upper = self.model.actuator_ctrlrange[ids].T
         self.data.ctrl[ids] = np.clip(angles, lower, upper)
 
+    def reset_hand_targets(self) -> None:
+        """Let the finger servos return to the URDF zero pose."""
+        self.data.ctrl[self.hand_ids] = 0.0
+
     def set_gains(self, kp: NDArray, kd: NDArray) -> None:
         self.model.actuator_gainprm[self.actuators, 0] = kp
         self.model.actuator_biasprm[self.actuators, 1] = -kp
@@ -134,14 +131,12 @@ class Simulation:
         self.dance = None
         self.mocap = None
         self.mocap_return = None
-        self.tracker = self.mimic
         self.command.fill(0)
         self.amp.reset()
         self.set_gains(self.amp.kp, self.amp.kd)
 
     def start_mocap(self, neutral: PoseFrame) -> None:
         self.stop_dance()
-        self.tracker = self.mimic
         self.mocap = MocapTracking(
             self.model,
             self.joints,
@@ -175,8 +170,7 @@ class Simulation:
         self.end_pull()
         self.clear_motion()
         self.dance = playback
-        self.tracker = self.skills
-        self.set_gains(self.tracker.kp, self.tracker.kd)
+        self.set_gains(self.mimic.kp, self.mimic.kd)
 
     def stop_dance(self) -> None:
         if self.dance is None:
@@ -298,14 +292,14 @@ class Simulation:
         plan = self.mocap_return
         reference = None
         if dance is not None:
-            reference = dance.motion.reference(self.tracker.offsets)
+            reference = dance.motion.reference(self.mimic.offsets)
             dance.motion.index += 1
         elif self.mocap is not None and frame is not None:
             reference = self.mocap.reference(
                 frame, frame.received_at if now is None else now
             )
         elif plan is not None:
-            reference = plan.reference(self.tracker.offsets)
+            reference = plan.reference(self.mimic.offsets)
             plan.index += 1
 
         position, velocity = self.data.qpos[self.qpos], self.data.qvel[self.qvel]
@@ -329,7 +323,7 @@ class Simulation:
                 self.command,
             )
         else:
-            target = self.tracker.target(
+            target = self.mimic.target(
                 reference,
                 position,
                 velocity,
@@ -338,7 +332,7 @@ class Simulation:
                 self.data.ctrl[self.actuators],
             )
             if self.mocap is not None:
-                self.mocap.apply_arm_targets(self.data, self.tracker.kp, target)
+                self.mocap.apply_arm_targets(self.data, self.mimic.kp, target)
 
         if np.isfinite(target).all():
             self.data.ctrl[self.actuators] = target

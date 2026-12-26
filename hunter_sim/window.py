@@ -290,7 +290,6 @@ class MainWindow(QMainWindow):
         self.mode_tabs.currentChanged.connect(self.change_control_mode)
         self.glove_card = self.build_glove()
         layout.addWidget(self.glove_card)
-        self.glove_card.setVisible(bool(self.sim.hand_actuators))
         layout.addWidget(self.build_mouse_guide())
         layout.addStretch()
 
@@ -446,6 +445,8 @@ class MainWindow(QMainWindow):
         if self.glove.server is not None:
             self.stop_glove()
             return
+        if not self.glove_available:
+            return
         try:
             self.glove.listen(
                 self.glove_protocol.currentText(),
@@ -461,7 +462,7 @@ class MainWindow(QMainWindow):
             widget.setEnabled(False)
 
     def poll_glove(self, now: float) -> None:
-        if self.glove.server is None:
+        if self.glove.server is None or not self.glove_available:
             return
         try:
             doc = self.glove.poll(now)
@@ -964,9 +965,7 @@ class MainWindow(QMainWindow):
 
     def activate_robot(self, simulation: Simulation, renderer) -> None:
         self.viewport.set_simulation(simulation, renderer)
-        self.stop_glove()
         self.sim = simulation
-        self.glove_card.setVisible(bool(simulation.hand_actuators))
         self.refresh_dances()
         self.last_recovery = simulation.recoveries
         self.recovered_until = 0.0
@@ -994,6 +993,10 @@ class MainWindow(QMainWindow):
         return self.mode_tabs.currentIndex() == self.mocap_tab or (
             self.radio_selected and self.radio_mode == 5
         )
+
+    @property
+    def glove_available(self) -> bool:
+        return self.mocap_selected and bool(self.sim.hand_actuators)
 
     @property
     def dance_selected(self) -> bool:
@@ -1038,6 +1041,10 @@ class MainWindow(QMainWindow):
         )
         self.radio_card.setVisible(self.radio_selected)
         self.mocap_card.setVisible(self.mocap_selected)
+        self.glove_card.setVisible(self.glove_available)
+        if not self.glove_available:
+            self.stop_glove()
+            self.sim.reset_hand_targets()
         self.dance_card.setVisible(self.dance_selected)
         self.set_dance_time(0)
         self.update_status()
@@ -1266,8 +1273,8 @@ class MainWindow(QMainWindow):
             and self.glove.server is None
         ):
             return
-        self.poll_glove(now)
         self.poll_radio(now)
+        self.poll_glove(now)
         try:
             frame = self.rebocap.poll(now)
         except OSError as error:

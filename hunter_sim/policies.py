@@ -1,4 +1,4 @@
-"""Hunter130 series ONNX policies for walking and live motion tracking."""
+"""Hunter130 series ONNX policies for walking and motion tracking."""
 
 from dataclasses import dataclass
 from pathlib import Path
@@ -166,18 +166,28 @@ def stand_transition(
 
 
 class MimicPolicy(JointPolicy):
-    def __init__(
-        self, assets: DeployAssets, names: tuple[str, ...], *, policy: str = "mimic"
-    ):
-        super().__init__(assets.policy(policy))
+    """SuperMimic s2 uses ten targets at t, t+2, ..., t+18 at 50 Hz."""
+
+    def __init__(self, assets: DeployAssets, names: tuple[str, ...]):
+        super().__init__(assets.policy("mimic"))
         if self.names != names or self.metadata["robot"] != assets.body_robot:
             raise ValueError(f"{assets.label} 的行走与动捕策略型号或关节顺序不一致")
         frames = int(self.metadata["reference_frames"])
         stride = int(self.metadata["reference_stride"])
-        if float(self.metadata["policy_dt"]) != POLICY_DT or frames < 1 or stride < 1:
-            raise ValueError("SuperMimic 参考帧或控制周期无效")
-        self.stand_height = float(self.metadata["stand_height"])
+        if (
+            float(self.metadata["policy_dt"]) != POLICY_DT
+            or (frames, stride) != (10, 2)
+            or int(self.metadata.get("goal_frame_stride", stride)) != stride
+        ):
+            raise ValueError(
+                "SuperMimic s2 需要 50 Hz 的 10 帧参考动作（t、t+2、…、t+18）"
+            )
         self.offsets = np.arange(frames) * stride
+        offsets = self.metadata.get("goal_frame_offsets")
+        if offsets is not None and not np.array_equal(
+            self.offsets, [float(value) for value in offsets.split(",")]
+        ):
+            raise ValueError("SuperMimic 的参考帧偏移与 s2 步长不一致")
         count = len(names)
         self.check_io(6 + 3 * count + frames * (2 * count + 6))
 

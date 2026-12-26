@@ -4,9 +4,9 @@ hunter_sim 是用于 Hunter130 系列的 MuJoCo 桌面仿真应用，运行于 U
 
 | 型号 | 启动参数 | 机械配置 |
 | --- | --- | --- |
-| Hunter130S（默认） | `--robot hunter130s` | 29 个关节，每侧手腕有三个自由度 |
+| Hunter130（默认） | `--robot hunter130` | 25 个关节，每侧手腕可滚转 |
+| Hunter130S | `--robot hunter130s` | 29 个关节，每侧手腕有三个自由度 |
 | Hunter130S · 灵巧手 | `--robot hunter130s_dexhand` | 29 个机身关节，左右 EC-DexHand v2 各 21 个手指关节 |
-| Hunter130 | `--robot hunter130` | 25 个关节，每侧手腕可滚转 |
 
 Hunter 机身由 50 Hz 的 AMP 行走策略或 GenCoord SuperMimic 动捕策略控制。灵巧手版复用 Hunter130S 的 29 关节策略和动作轨迹，手指由独立的位置伺服控制。
 
@@ -26,10 +26,10 @@ python3 -m venv .venv
 资源随仓库提供。Hunter130S 机器人模型来自部署仓库版本 `2d4a85f09f8f`，Hunter130 的模型与电机参数来自 [HunterOpensource/amp](https://github.com/HunterOpensource/amp/tree/053c6dd627976faba39cf24b53c44d91cd545266/src/assets/robots)。可在启动时直接指定型号。
 
 ```bash
-./run.sh --robot hunter130
+./run.sh --robot hunter130s
 ```
 
-`--deploy` 可覆盖整个部署资源根目录。该目录须包含所选型号的模型、网格和 `motors.json`。还需在 `src/ec_controller/config/policy/<机身型号>/` 下提供配套的 `amp.onnx` 和 `mimic.onnx`。动作库优先加载同目录下的 `skills.onnx`，自定义部署缺少该文件时沿用 `mimic.onnx`。
+`--deploy` 可覆盖整个部署资源根目录。该目录须包含所选型号的模型、网格和 `motors.json`。还需在 `src/ec_controller/config/policy/<机身型号>/` 下提供配套的 `amp.onnx` 和 SuperMimic s2 的 `mimic.onnx`。实时动捕、动作库跟踪和回站共用同一份 `mimic.onnx`。
 
 ```bash
 ./run.sh --deploy /path/to/hunter_deploy
@@ -45,6 +45,8 @@ python3 -m venv .venv
 
 #### EC 手套遥操
 
+「灵巧手遥操」面板仅在灵巧手版的动捕模式下显示。选择「Rebocap 动捕」标签，或在「遥控器」标签下拨到 CH7，即可独立接收手套数据。退出动捕模式时，仿真关闭手套连接，双手目标恢复零位。再次进入时需手动开始接收。
+
 仿真按 `ec_glove_tool_stream_receive_demo` 的 TCP/UDP 示例接收手套数据。示例的 `stream_protocol.h` 定义帧格式，`docs/stream-protocol.md` 定义左右手数据字段。
 
 1. 在灵巧手版右侧的「灵巧手遥操」选择 TCP 或 UDP，点击「开始接收手套」。默认 TCP、端口 `8080`。手套和仿真分属两台电脑时，在开始接收前勾选「接收局域网手套数据」。
@@ -55,7 +57,7 @@ python3 -m venv .venv
    ```
 
 3. 启用要跟随的左手、右手或双手，完成对应手侧和手套型号的手型标定，并启用 MediaPipe 输出。在 `Network connection` 中填写仿真电脑的 IPv4 地址（同机为 `127.0.0.1`），选择与仿真一致的协议和端口，点击 `Connect`。
-4. 面板显示「左手跟随中」或「右手跟随中」后即可遥操。若显示「等待有效骨架」，检查该手是否已标定并启用了 MediaPipe 输出。每只手独立更新，停止接收或断流时保持最近的目标。切换身体控制模式可继续遥操，重置场景或切换机型会关闭手套接收。
+4. 面板显示「左手跟随中」或「右手跟随中」后即可遥操。若显示「等待有效骨架」，检查该手是否已标定并启用了 MediaPipe 输出。每只手独立更新。停留在动捕模式时，手动停止接收或断流会保持最近的手势。重置场景或切换机型会关闭手套接收并恢复零位。
 
 仿真直接接收 `ec-glove-tool stream` 的数据。示例仓库 `ec_glove_tool_stream_receive_demo` 中的 `tcp_server` 和 `udp_server` 可单独用于查看原始 JSON，联调时将发送端指向当前使用的接收程序。
 
@@ -67,29 +69,32 @@ python3 -m venv .venv
 sim.set_hand_targets({"left_hand_finger_2": 0.6, "right_hand_thumb_1": -0.3})
 ```
 
-行走、动捕和策略跟舞时，MuJoCo 位置伺服跟踪手指目标。参考姿态回放时，手指随每帧直接采用目标角度。切换控制模式保留手指目标，重置场景恢复零位。仿真假设腕部安装面与掌底贴合，法兰惯量按铝材密度估算。手指伺服增益和力矩上限为仿真设定值。
+MuJoCo 位置伺服跟踪手指目标，参考姿态回放时手指随每帧直接采用目标角度。仿真假设腕部安装面与掌底贴合，法兰惯量按铝材密度估算。手指伺服增益和力矩上限为仿真设定值。
 
 ### 当前仿真策略
 
-仓库自带行走、实时动捕和动作库策略。动作库使用针对 11 段示例继续训练的专用 SuperMimic 策略。各机身新增 25,000 个训练迭代，表内最后一列为原权重步数加本轮迭代数。Hunter130S 灵巧手版与 Hunter130S 共用机身策略。
+仓库的[策略目录](assets/hunter_deploy/src/ec_controller/config/policy/)按机身存放 `amp.onnx` 和 `mimic.onnx`。Hunter130S 灵巧手版复用 Hunter130S 的策略。运行仿真无需训练日志或 PyTorch 检查点。
 
-| 机型 | AMP 行走检查点 | 实时动捕步数 | 动作库累计步数 |
-| --- | --- | ---: | ---: |
-| Hunter130S | `model_20800.pt` | 280,540 | 305,540 |
-| Hunter130 | `model_23700.pt` | 307,648 | 332,648 |
+| 机型 | AMP 行走检查点 | SuperMimic 导出目录 | SuperMimic 步数 |
+| --- | --- | --- | ---: |
+| Hunter130S | `model_20800.pt` | `hunter130s-s2` | 450,000 |
+| Hunter130 | `model_23700.pt` | `hunter130-s2` | 450,000 |
 
-AMP 使用各自中断前最后保存的版本，按训练配置使用 4 帧时间顺序观测、20 ms 控制周期，不额外裁剪网络动作。SuperMimic 使用两个已完成任务的 `final/policy_motion.onnx`，按 50 Hz 的外部参考轨迹每隔 2 帧取样，共取 10 帧。
+AMP 用于键盘和遥控器行走，按训练配置使用 4 帧时间顺序观测、20 ms 控制周期，不额外裁剪网络动作。仿真从 AMP 的 `stand_height` 读取初始站立高度。
 
-在[策略目录](assets/hunter_deploy/src/ec_controller/config/policy/)中选择机身型号。`amp.onnx` 对应键盘和遥控器行走，`mimic.onnx` 对应实时动捕，`skills.onnx` 对应动作库的策略跟踪和回站。运行仿真无需下载训练检查点。
+SuperMimic s2 每次推理取 10 帧参考动作，依次为 `t, t+2, t+4, …, t+18`。参考轨迹为 50 Hz，相邻输入间隔 40 ms，覆盖 360 ms。控制器每 20 ms 前进一帧，下一次从 `t+1, t+3, …` 开始取样。动作库和回站轨迹到达末尾时，用最后一帧补齐窗口。
 
-如需替换策略，在仓库根目录按需运行对应命令，完成后重启仿真。请将示例路径换成自己的归档目录。导入环境需安装 NumPy、ONNX 和 PyYAML。行走和动捕归档应包含 `SHA256SUMS`，动作库归档应包含 `manifest.json`、各机型的 `verification.json` 和 `final/`。
+如需从训练日志更新 s2，在仓库根目录运行以下命令，将示例路径换成训练日志根目录。直接复制两个机型的原始 ONNX，重启仿真后生效。
 
 ```bash
-python3 tools/import_trained.py /path/to/policy-archive
-python3 tools/import_skills.py /path/to/skills-run --policies-only
+logs=/path/to/log/450000
+for robot in hunter130 hunter130s; do
+    cp "$logs/$robot-s2/final/policy_motion.onnx" \
+        "assets/hunter_deploy/src/ec_controller/config/policy/$robot/mimic.onnx"
+done
 ```
 
-导入工具先核对归档校验和、关节顺序、观测维度和控制周期，再更新对应的部署文件。导入时只补充仿真需要的元数据，保留原始计算图和权重。`tools/import_amp.py` 和 `tools/import_policies.py` 适用于其他归档格式。
+启动时会检查机身型号、关节顺序、参考帧间距、控制周期和输入输出维度。如需单独更新 AMP，使用 `tools/import_amp.py`，导入环境需安装 ONNX 和 PyYAML。
 
 ### 使用便携包
 
@@ -164,7 +169,7 @@ cd hunter_sim
 | CH4 | Stand 站姿 | 同上，站立待命 |
 | CH5 | AMP Walk 平衡与行走 | 使用摇杆控制前进、横移和转向 |
 | CH6 | Mimic 动作库 | 在接收机下方显示动作面板，播放当前选中的动作，结束后回站 |
-| CH7 | Quest 实时跟随 | 在接收机下方显示 VMC 面板，可开始接收和校准 |
+| CH7 | Quest 实时跟随 | 在接收机下方显示 VMC 面板，灵巧手版同时显示手套接收面板 |
 
 遥控器模式下，键盘移动键始终停用。发射机切换档位时，界面保留在「遥控器」标签。要重播 CH6 的动作，先切回 CH5，再拨到 CH6。超过 0.5 秒未收到新帧时，摇杆指令归零，面板提示信号中断。
 
@@ -177,6 +182,8 @@ cd hunter_sim
 五支舞蹈包括震感舞、霹雳舞、曳步舞、西海岸舞和长篇舞蹈组合。五段徒手武术包括竞赛南拳、段位长拳二段和三段、42 式太极拳开篇与长篇。「技巧 · 后空翻」使用 SKILLS 里的后空翻轨迹。每款机身均使用单独重定向的 50 Hz 轨迹，灵巧手版复用 Hunter130S 机身轨迹。
 
 动作库跟踪期间，如果机身高度或倾角超出普通站立范围，仿真器会对照当前参考动作的高度和朝向，识别预期的低姿势与翻转。普通行走和实时动捕沿用原复位条件。
+
+当前两款 s2 模型从 400,000 步继续训练到 450,000 步，最后 50,000 步仅使用动作库中的 11 段轨迹。
 
 面板显示当前进度和动作时长，首姿过渡另计。后空翻的参考轨迹共 7.10 秒，起势前和落地回稳后各保持默认站姿 2 秒，正常播完后直接交给 AMP。其余动作结束时另有回站过渡。顶部「暂停」可暂停或继续，点击「停止」或按 `Esc` 可提前结束。[动作时长、来源、许可与转换方法](assets/dances/README.md)
 

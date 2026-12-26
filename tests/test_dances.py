@@ -1,5 +1,6 @@
 import unittest
 from dataclasses import replace
+from unittest.mock import Mock
 
 import numpy as np
 
@@ -10,6 +11,35 @@ from hunter_sim.simulation import Simulation
 
 
 class DanceTests(unittest.TestCase):
+    def test_s2_reference_input_during_playback_and_return(self):
+        sim = Simulation(DeployAssets(DEFAULT_DEPLOY))
+        sim.start_dance(available_dances(sim.assets.body_robot)[0])
+        session = sim.mimic.session = Mock(wraps=sim.mimic.session)
+        count = len(sim.joint_names)
+
+        def check_step(motion):
+            frame = motion.index
+            indices = np.minimum(frame + np.arange(0, 20, 2), len(motion.position) - 1)
+            joints = np.column_stack(
+                (motion.position[indices], motion.velocity[indices])
+            )
+            rotations = sim.rotation.T @ motion.rotation[indices]
+            sim.step(np.zeros(3))
+            self.assertEqual(motion.index, frame + 1)
+            obs = session.run.call_args.args[1]["obs"][0]
+            np.testing.assert_allclose(obs[6 + 3 * count : -60], joints.ravel())
+            np.testing.assert_allclose(obs[-60:], rotations[:, :, :2].ravel())
+
+        motion = sim.dance.motion
+        motion.index = sim.dance.intro_frames
+        check_step(motion)
+        check_step(motion)
+        sim.stop_dance()
+        plan = sim.mocap_return
+        check_step(plan)
+        plan.index = len(plan.position) - 4
+        check_step(plan)
+
     def test_backflip_hands_off_to_walking_without_a_second_squat(self):
         sim = Simulation(DeployAssets(DEFAULT_DEPLOY))
         clip = next(
@@ -21,6 +51,7 @@ class DanceTests(unittest.TestCase):
         for replay in (False, True):
             with self.subTest(replay=replay):
                 sim.reset()
+                before = sim.recoveries
                 sim.start_dance(replace(clip, replay=replay))
                 count = sim.dance.intro_frames + clip.frames
                 for _ in range(count):
@@ -37,7 +68,7 @@ class DanceTests(unittest.TestCase):
                     self.assertLess(
                         sim.data.qpos[sim.qpos[knees]].max(), np.deg2rad(30)
                     )
-                self.assertEqual(sim.recoveries, 0)
+                self.assertEqual(sim.recoveries, before)
 
         sim.start_dance(clip)
         sim.stop_dance()
@@ -74,12 +105,6 @@ class DanceTests(unittest.TestCase):
         choices = available_dances(sim.assets.body_robot)
         self.assertEqual(len({clip.key for clip in choices}), 11)
         self.assertIn("backflip", {clip.key for clip in choices})
-        self.assertIsNot(sim.skills, sim.mimic)
-        self.assertEqual(sim.skills.metadata["skills_steps"], "25000")
-        self.assertEqual(
-            int(sim.skills.metadata["checkpoint_step"]),
-            int(sim.mimic.metadata["checkpoint_step"]) + 25000,
-        )
         for kind in ("舞蹈", "武术"):
             self.assertEqual(sum(c.title.startswith(kind) for c in choices), 5)
         self.assertTrue(all(c.compare and not c.replay for c in choices))
@@ -91,7 +116,6 @@ class DanceTests(unittest.TestCase):
                 sim.reset((0.8, -0.3))
                 before = sim.recoveries
                 sim.start_dance(dance)
-                self.assertIs(sim.tracker, sim.skills)
                 playback = sim.dance
                 self.assertEqual(playback.translation is not None, dance.replay)
                 if dance.replay:
@@ -105,7 +129,6 @@ class DanceTests(unittest.TestCase):
                     self.assertLess(min_up, -0.8)
                 self.assertGreater(sim.rotation[2, 2], 0.9)
                 self.assertGreater(sim.root[2], 0.85 * sim.stand_height)
-                self.assertIs(sim.tracker, sim.mimic)
                 self.assertEqual(playback.motion.index, len(playback.motion.position))
                 self.assertAlmostEqual(playback.elapsed, dance.duration, delta=0.02)
                 self.assertIsNone(sim.dance)

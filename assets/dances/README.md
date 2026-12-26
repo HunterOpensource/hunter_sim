@@ -20,13 +20,12 @@
 
 `library.json` 保存显示顺序、名称及原始帧数和帧率。每款机身目录下的 NPZ 含 50 Hz 的 `position`、`rotation`、`translation` 和对应策略的 `joint_names`。参考回放使用平移数据，策略跟踪中的实际位移由物理仿真产生。灵巧手版复用 Hunter130S。
 
-每款机型的 11 段播放文件均随仓库提供，见 [Hunter130](hunter130/) 和 [Hunter130S](hunter130s/)。播放使用独立的 `skills.onnx`，不改变实时动捕的通用模型。
+每款机型的 11 段播放文件均随仓库提供，见 [Hunter130](hunter130/) 和 [Hunter130S](hunter130s/)。动作库跟踪、回站和实时动捕共用机身的 SuperMimic s2 模型 `mimic.onnx`，每次输入 `t, t+2, …, t+18` 共 10 帧。参考姿态回放直接使用轨迹。
 
-后空翻共 356 帧。以 0 为起点，第 0～100 帧和第 255～355 帧分别保持对应机型的 AMP 零速度站姿 2 秒，第 128～216 帧保留原始起跳、腾空和落地缓冲轨迹。`returns_to_idle` 表示轨迹已包含回站，正常播完即可切回行走，提前停止仍使用常规恢复流程。旧训练清单记录的是原始 321 帧文件的校验值，重新导入该轮策略时请用 `--policies-only` 保留新版动作。
+后空翻共 356 帧。以 0 为起点，第 0～100 帧和第 255～355 帧分别保持对应机型的 AMP 零速度站姿 2 秒，第 128～216 帧保留原始起跳、腾空和落地缓冲轨迹。`returns_to_idle` 表示轨迹已包含回站，正常播完即可切回行走，提前停止仍使用常规恢复流程。
 
 ```bash
-# 可选，在仓库根目录导入自己的动作库策略，归档要求见主 README
-python3 tools/import_skills.py /path/to/skills-run --policies-only
+# 在仿真仓库根目录检查动作播放
 .venv/bin/python -m unittest tests.test_dances -v
 ```
 
