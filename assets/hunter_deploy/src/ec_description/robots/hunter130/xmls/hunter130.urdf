@@ -4,7 +4,6 @@
      Commit Version: 1.6.0-4-g7f85cfe  Build Version: 1.6.7995.38578
      For more information, please see http://wiki.ros.org/sw_urdf_exporter -->
 <robot name="hunter130">
-  <!-- AMP MJCF geometry. A cylinder and two endpoint spheres represent each capsule. -->
   <link name="pelvis">
     <inertial>
       <origin xyz="-0.00005706 0.00001218 0.00272097" rpy="0 0 0" />
@@ -21,9 +20,9 @@
       </material>
     </visual>
     <collision name="pelvis_collision">
-      <origin xyz="0.006873618811 0 0.008406473324" rpy="0 0 0" />
+      <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <box size="0.11774692684 0.14660003782 0.1211870499" />
+        <mesh filename="meshes/pelvis.STL" />
       </geometry>
     </collision>
   </link>
@@ -42,22 +41,10 @@
         <color rgba="1 1 1 1" />
       </material>
     </visual>
-    <collision name="left_hip_pitch_link_collision_shaft">
-      <origin xyz="0 0.04394999845 -0.0084999985973549" rpy="0 0 0" />
+    <collision name="left_hip_pitch_link_collision">
+      <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <cylinder radius="0.04399999976" length="0.01700000464529" />
-      </geometry>
-    </collision>
-    <collision name="left_hip_pitch_link_collision_start">
-      <origin xyz="0 0.04394999845 -0.01700000092" rpy="0 0 0" />
-      <geometry>
-        <sphere radius="0.04399999976" />
-      </geometry>
-    </collision>
-    <collision name="left_hip_pitch_link_collision_end">
-      <origin xyz="0 0.04394999845 3.725290298e-09" rpy="0 0 0" />
-      <geometry>
-        <sphere radius="0.04399999976" />
+        <mesh filename="meshes/left_hip_pitch_link.STL" />
       </geometry>
     </collision>
   </link>
@@ -83,22 +70,10 @@
         <color rgba="1 1 1 1" />
       </material>
     </visual>
-    <collision name="left_hip_roll_link_collision_shaft">
-      <origin xyz="-2.782791853e-06 0 -0.0198499988765" rpy="0 0 0" />
+    <collision name="left_hip_roll_link_collision">
+      <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <cylinder radius="0.0439972207" length="0.022705558687" />
-      </geometry>
-    </collision>
-    <collision name="left_hip_roll_link_collision_start">
-      <origin xyz="-2.782791853e-06 0 -0.03120277822" rpy="0 0 0" />
-      <geometry>
-        <sphere radius="0.0439972207" />
-      </geometry>
-    </collision>
-    <collision name="left_hip_roll_link_collision_end">
-      <origin xyz="-2.782791853e-06 0 -0.008497219533" rpy="0 0 0" />
-      <geometry>
-        <sphere radius="0.0439972207" />
+        <mesh filename="meshes/left_hip_roll_link.STL" />
       </geometry>
     </collision>
   </link>
@@ -124,22 +99,10 @@
         <color rgba="1 1 1 1" />
       </material>
     </visual>
-    <collision name="left_hip_yaw_link_collision_shaft">
-      <origin xyz="0 -0.002451203763 -0.148860992735" rpy="0 0 0" />
+    <collision name="left_hip_yaw_link_collision">
+      <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <cylinder radius="0.05200000107" length="0.19652202373" />
-      </geometry>
-    </collision>
-    <collision name="left_hip_yaw_link_collision_start">
-      <origin xyz="0 -0.002451203763 -0.2471220046" rpy="0 0 0" />
-      <geometry>
-        <sphere radius="0.05200000107" />
-      </geometry>
-    </collision>
-    <collision name="left_hip_yaw_link_collision_end">
-      <origin xyz="0 -0.002451203763 -0.05059998087" rpy="0 0 0" />
-      <geometry>
-        <sphere radius="0.05200000107" />
+        <mesh filename="meshes/left_hip_yaw_link.STL" />
       </geometry>
     </collision>
   </link>
@@ -165,22 +128,10 @@
         <color rgba="1 1 1 1" />
       </material>
     </visual>
-    <collision name="left_knee_link_collision_shaft">
-      <origin xyz="0.01421835646 0 -0.1362100932625" rpy="0 0 0" />
+    <collision name="left_knee_link_collision">
+      <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <cylinder radius="0.03209999949" length="0.279220189875" />
-      </geometry>
-    </collision>
-    <collision name="left_knee_link_collision_start">
-      <origin xyz="0.01421835646 0 -0.2758201882" rpy="0 0 0" />
-      <geometry>
-        <sphere radius="0.03209999949" />
-      </geometry>
-    </collision>
-    <collision name="left_knee_link_collision_end">
-      <origin xyz="0.01421835646 0 0.003400001675" rpy="0 0 0" />
-      <geometry>
-        <sphere radius="0.03209999949" />
+        <mesh filename="meshes/left_knee_link.STL" />
       </geometry>
     </collision>
   </link>
@@ -206,22 +157,10 @@
         <color rgba="1 1 1 1" />
       </material>
     </visual>
-    <collision name="left_ankle_pitch_link_collision_shaft">
-      <origin xyz="0 0 -0.0069491295155" rpy="0 0 0" />
+    <collision name="left_ankle_pitch_link_collision">
+      <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <cylinder radius="0.01499999966" length="0.008233573289" />
-      </geometry>
-    </collision>
-    <collision name="left_ankle_pitch_link_collision_start">
-      <origin xyz="0 0 -0.01106591616" rpy="0 0 0" />
-      <geometry>
-        <sphere radius="0.01499999966" />
-      </geometry>
-    </collision>
-    <collision name="left_ankle_pitch_link_collision_end">
-      <origin xyz="0 0 -0.002832342871" rpy="0 0 0" />
-      <geometry>
-        <sphere radius="0.01499999966" />
+        <mesh filename="meshes/left_ankle_pitch_link.STL" />
       </geometry>
     </collision>
   </link>
@@ -276,22 +215,10 @@
         <color rgba="1 1 1 1" />
       </material>
     </visual>
-    <collision name="right_hip_pitch_link_collision_shaft">
-      <origin xyz="0 -0.04394999845 -0.0084999985973549" rpy="0 0 0" />
+    <collision name="right_hip_pitch_link_collision">
+      <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <cylinder radius="0.04399999976" length="0.01700000464529" />
-      </geometry>
-    </collision>
-    <collision name="right_hip_pitch_link_collision_start">
-      <origin xyz="0 -0.04394999845 -0.01700000092" rpy="0 0 0" />
-      <geometry>
-        <sphere radius="0.04399999976" />
-      </geometry>
-    </collision>
-    <collision name="right_hip_pitch_link_collision_end">
-      <origin xyz="0 -0.04394999845 3.725290298e-09" rpy="0 0 0" />
-      <geometry>
-        <sphere radius="0.04399999976" />
+        <mesh filename="meshes/right_hip_pitch_link.STL" />
       </geometry>
     </collision>
   </link>
@@ -317,22 +244,10 @@
         <color rgba="1 1 1 1" />
       </material>
     </visual>
-    <collision name="right_hip_roll_link_collision_shaft">
-      <origin xyz="-2.782791853e-06 0 -0.0198499988765" rpy="0 0 0" />
+    <collision name="right_hip_roll_link_collision">
+      <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <cylinder radius="0.0439972207" length="0.022705558687" />
-      </geometry>
-    </collision>
-    <collision name="right_hip_roll_link_collision_start">
-      <origin xyz="-2.782791853e-06 0 -0.03120277822" rpy="0 0 0" />
-      <geometry>
-        <sphere radius="0.0439972207" />
-      </geometry>
-    </collision>
-    <collision name="right_hip_roll_link_collision_end">
-      <origin xyz="-2.782791853e-06 0 -0.008497219533" rpy="0 0 0" />
-      <geometry>
-        <sphere radius="0.0439972207" />
+        <mesh filename="meshes/right_hip_roll_link.STL" />
       </geometry>
     </collision>
   </link>
@@ -358,22 +273,10 @@
         <color rgba="1 1 1 1" />
       </material>
     </visual>
-    <collision name="right_hip_yaw_link_collision_shaft">
-      <origin xyz="0 0.002451203763 -0.148860992735" rpy="0 0 0" />
+    <collision name="right_hip_yaw_link_collision">
+      <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <cylinder radius="0.05200000107" length="0.19652202373" />
-      </geometry>
-    </collision>
-    <collision name="right_hip_yaw_link_collision_start">
-      <origin xyz="0 0.002451203763 -0.2471220046" rpy="0 0 0" />
-      <geometry>
-        <sphere radius="0.05200000107" />
-      </geometry>
-    </collision>
-    <collision name="right_hip_yaw_link_collision_end">
-      <origin xyz="0 0.002451203763 -0.05059998087" rpy="0 0 0" />
-      <geometry>
-        <sphere radius="0.05200000107" />
+        <mesh filename="meshes/right_hip_yaw_link.STL" />
       </geometry>
     </collision>
   </link>
@@ -399,22 +302,10 @@
         <color rgba="1 1 1 1" />
       </material>
     </visual>
-    <collision name="right_knee_link_collision_shaft">
-      <origin xyz="0.01421835646 0 -0.136260094109" rpy="0 0 0" />
+    <collision name="right_knee_link_collision">
+      <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <cylinder radius="0.03209999949" length="0.279120188182" />
-      </geometry>
-    </collision>
-    <collision name="right_knee_link_collision_start">
-      <origin xyz="0.01421835646 0 -0.2758201882" rpy="0 0 0" />
-      <geometry>
-        <sphere radius="0.03209999949" />
-      </geometry>
-    </collision>
-    <collision name="right_knee_link_collision_end">
-      <origin xyz="0.01421835646 0 0.003299999982" rpy="0 0 0" />
-      <geometry>
-        <sphere radius="0.03209999949" />
+        <mesh filename="meshes/right_knee_link.STL" />
       </geometry>
     </collision>
   </link>
@@ -440,22 +331,10 @@
         <color rgba="1 1 1 1" />
       </material>
     </visual>
-    <collision name="right_ankle_pitch_link_collision_shaft">
-      <origin xyz="0 0 -0.0069491295155" rpy="0 0 0" />
+    <collision name="right_ankle_pitch_link_collision">
+      <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <cylinder radius="0.01499999966" length="0.008233573289" />
-      </geometry>
-    </collision>
-    <collision name="right_ankle_pitch_link_collision_start">
-      <origin xyz="0 0 -0.01106591616" rpy="0 0 0" />
-      <geometry>
-        <sphere radius="0.01499999966" />
-      </geometry>
-    </collision>
-    <collision name="right_ankle_pitch_link_collision_end">
-      <origin xyz="0 0 -0.002832342871" rpy="0 0 0" />
-      <geometry>
-        <sphere radius="0.01499999966" />
+        <mesh filename="meshes/right_ankle_pitch_link.STL" />
       </geometry>
     </collision>
   </link>
@@ -510,22 +389,10 @@
         <color rgba="1 1 1 1" />
       </material>
     </visual>
-    <collision name="waist_yaw_link_collision_shaft">
-      <origin xyz="0 0 0.04967533448" rpy="0 1.5707963267949 0" />
+    <collision name="waist_yaw_link_collision">
+      <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <cylinder radius="0.05107535771" length="0.002" />
-      </geometry>
-    </collision>
-    <collision name="waist_yaw_link_collision_start">
-      <origin xyz="-0.001 0 0.04967533448" rpy="0 0 0" />
-      <geometry>
-        <sphere radius="0.05107535771" />
-      </geometry>
-    </collision>
-    <collision name="waist_yaw_link_collision_end">
-      <origin xyz="0.001 0 0.04967533448" rpy="0 0 0" />
-      <geometry>
-        <sphere radius="0.05107535771" />
+        <mesh filename="meshes/waist_yaw_link.STL" />
       </geometry>
     </collision>
   </link>
@@ -551,22 +418,10 @@
         <color rgba="1 1 1 1" />
       </material>
     </visual>
-    <collision name="waist_roll_link_collision_shaft">
-      <origin xyz="0 0 0" rpy="0 1.5707963267949 0" />
+    <collision name="waist_roll_link_collision">
+      <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <cylinder radius="0.009230511263" length="0.02153897658" />
-      </geometry>
-    </collision>
-    <collision name="waist_roll_link_collision_start">
-      <origin xyz="-0.01076948829 0 0" rpy="0 0 0" />
-      <geometry>
-        <sphere radius="0.009230511263" />
-      </geometry>
-    </collision>
-    <collision name="waist_roll_link_collision_end">
-      <origin xyz="0.01076948829 0 0" rpy="0 0 0" />
-      <geometry>
-        <sphere radius="0.009230511263" />
+        <mesh filename="meshes/waist_roll_link.STL" />
       </geometry>
     </collision>
   </link>
@@ -593,9 +448,9 @@
       </material>
     </visual>
     <collision name="torso_link_collision">
-      <origin xyz="-0.001854475588 0 0.1310499948" rpy="0 0 0" />
+      <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <box size="0.14629105478 0.2995352448 0.2790999924" />
+        <mesh filename="meshes/torso_link.STL" />
       </geometry>
     </collision>
   </link>
