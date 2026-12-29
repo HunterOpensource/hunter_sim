@@ -43,6 +43,7 @@ class Simulation:
         self.amp = AmpPolicy(assets)
         self.joint_names = self.amp.names
         self.mimic = MimicPolicy(assets, self.joint_names)
+        self.mocap_policy = MimicPolicy(assets, self.joint_names, live=True)
         self.model = load_model(assets, self.joint_names)
         self.data = mj.MjData(self.model)
         self.pelvis = self.model.body("pelvis").id
@@ -98,6 +99,7 @@ class Simulation:
         mj.mj_forward(self.model, self.data)
 
     def clear_motion(self) -> None:
+        self._tracker = self.mimic
         self.dance = None
         self.mocap = None
         self.mocap_return = None
@@ -113,10 +115,12 @@ class Simulation:
             self.data.qpos[self.qpos],
             self.rotation,
             neutral,
-            self.mimic.offsets,
+            self.mocap_policy.offsets,
         )
+        # Keep the same actor through the return, even after live input stops.
+        self._tracker = self.mocap_policy
         self.mocap_return = None
-        self.set_gains(self.mimic.kp, self.mimic.kd)
+        self.set_gains(self._tracker.kp, self._tracker.kd)
 
     def stop_mocap(self) -> None:
         tracking = self.mocap
@@ -255,20 +259,20 @@ class Simulation:
         if frame is None:
             self.stop_mocap()
         dance = self.dance
-        if dance is not None and dance.translation is not None:
+        if dance is not None and dance.dance.replay:
             self.replay_dance_frame(dance)
             return
         plan = self.mocap_return
         reference = None
         if dance is not None:
-            reference = dance.motion.reference(self.mimic.offsets)
+            reference = dance.motion.reference(self._tracker.offsets, dance.translation)
             dance.motion.index += 1
         elif self.mocap is not None and frame is not None:
             reference = self.mocap.reference(
                 frame, frame.received_at if now is None else now
             )
         elif plan is not None:
-            reference = plan.reference(self.mimic.offsets)
+            reference = plan.reference(self._tracker.offsets)
             plan.index += 1
 
         position, velocity = self.data.qpos[self.qpos], self.data.qvel[self.qvel]
@@ -292,7 +296,7 @@ class Simulation:
                 self.command,
             )
         else:
-            target = self.mimic.target(
+            target = self._tracker.target(
                 reference,
                 position,
                 velocity,
@@ -301,7 +305,7 @@ class Simulation:
                 self.data.ctrl[self.actuators],
             )
             if self.mocap is not None:
-                self.mocap.apply_arm_targets(self.data, self.mimic.kp, target)
+                self.mocap.apply_arm_targets(self.data, self._tracker.kp, target)
 
         if np.isfinite(target).all():
             self.data.ctrl[self.actuators] = target

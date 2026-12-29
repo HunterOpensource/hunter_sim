@@ -103,10 +103,9 @@ class DancePlayback:
             positions = archive["position"]
             quaternions = archive["rotation"]
             path_xyz = archive["translation"] if "translation" in archive else None
-            travel = path_xyz if dance.replay else None
             if (
                 tuple(archive["joint_names"]) != names
-                or (dance.replay and travel is None)
+                or (dance.replay and path_xyz is None)
                 or positions.shape != (count, len(names))
                 or quaternions.shape != (count, 4)
                 or not np.isfinite(positions).all()
@@ -134,13 +133,14 @@ class DancePlayback:
                 positions, np.gradient(positions, POLICY_DT, axis=0), rotations
             ),
         ]
-        if travel is not None:
-            travel = travel @ alignment.T
+        travel = None
+        if path_xyz is not None:
+            travel = path_xyz @ alignment.T
             travel[:, :2] += root[:2] - travel[0, :2]
             weight = np.arange(len(intro.position))[:, None] / len(intro.position)
             weight = weight**2 * (3 - 2 * weight)
             paths = [root[:3] + weight * (travel[0] - root[:3]), travel]
-            if not dance.returns_to_idle:
+            if dance.replay and not dance.returns_to_idle:
                 outro = stand_transition(
                     positions[-1],
                     rotations[-1],

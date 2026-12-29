@@ -293,6 +293,14 @@ class MotionSample:
     position: NDArray
     quaternion: NDArray
     contact_blend: NDArray
+    translation: NDArray
+
+
+def pelvis_position(frame: PoseFrame, points: dict[str, NDArray]) -> NDArray | None:
+    # VMC reports Hips relative to the avatar root. Both are in metres.
+    if "Hips" not in frame.positions and ROOT not in frame.positions:
+        return None
+    return points["Hips"] + UNITY_TO_MUJOCO @ frame.positions.get(ROOT, (0., 0., 0.))
 
 
 class MocapTracking:
@@ -331,6 +339,9 @@ class MocapTracking:
                 model, self.kinematics, joints, axes, points, hand_links
             )
         self.capture_heading = rotation_matrix(yaw_quaternion(self.neutral[0]))
+        self.capture_to_robot = self.stand_rotation @ self.capture_heading.T
+        self.last_pelvis = pelvis_position(neutral, points)
+        self.translation_goal = np.zeros(3)
         self.goal_position = self.stand.copy()
         self.goal_quaternion = np.empty(4)
         mj.mju_mat2Quat(self.goal_quaternion, self.stand_rotation.ravel())
@@ -348,12 +359,20 @@ class MocapTracking:
                     self.position,
                     self.quaternion,
                     self.contact_blend,
+                    np.zeros(3),
                 )
             ]
         )
 
-    def update_goals(self, frame: PoseFrame) -> None:
+    def update_goals(self, frame: PoseFrame, dt: float) -> None:
         axes, points = skeleton_pose(frame)
+        pelvis = pelvis_position(frame, points)
+        if pelvis is not None and self.last_pelvis is not None:
+            movement = pelvis - self.last_pelvis
+            # Ignore capture-origin jumps instead of commanding a sudden step.
+            if np.linalg.norm(movement) <= 5.0 * dt:
+                self.translation_goal += self.capture_to_robot @ movement
+        self.last_pelvis = pelvis
         rotations = np.stack([axes[name] for name in TRACKED_BONES])
         delta = (
             self.capture_heading.T
@@ -409,6 +428,8 @@ class MocapTracking:
 
     def clear_buffer(self) -> None:
         self.samples.clear()
+        self.last_pelvis = None
+        self.translation_goal.fill(0)
         self.buffering = True
         self.goal_position = self.position.copy()
 
@@ -421,13 +442,14 @@ class MocapTracking:
             self.clear_buffer()
             previous = None
             dt = POLICY_DT
-        self.update_goals(frame)
+        self.update_goals(frame, dt)
         blend = 1 - np.exp(-dt / POSE_SMOOTHING)
         position = previous.position if previous is not None else self.position
         quaternion = (
             previous.quaternion if previous is not None else self.quaternion
         ).copy()
         contact = previous.contact_blend if previous is not None else self.contact_blend
+        translation = previous.translation if previous is not None else np.zeros(3)
         max_step = 0.09 * dt / POLICY_DT
         step = (blend * (self.goal_position - position)).clip(-max_step, max_step)
         angular_step = np.empty(3)
@@ -439,12 +461,13 @@ class MocapTracking:
                 position + step,
                 quaternion,
                 contact + blend * (self.contact_goal - contact),
+                translation + blend * (self.translation_goal - translation),
             )
         )
 
     def reference(
         self, frame: PoseFrame, now: float
-    ) -> tuple[NDArray, NDArray, NDArray]:
+    ) -> tuple[NDArray, NDArray, NDArray, NDArray]:
         self.capture(frame)
         requested = now - self.delay
         latest_start = self.samples[-1].time - self.reference_times[-1]
@@ -455,7 +478,7 @@ class MocapTracking:
             # Hold the calibrated or paused pose until a full window is available.
             positions = np.broadcast_to(self.position, (count, len(self.position)))
             rotations = np.broadcast_to(rotation_matrix(self.quaternion), (count, 3, 3))
-            return positions, np.zeros_like(positions), rotations
+            return positions, np.zeros_like(positions), rotations, np.zeros((count, 3))
 
         while len(self.samples) > 2 and self.samples[1].time <= start:
             self.samples.popleft()
@@ -469,6 +492,8 @@ class MocapTracking:
         span = angles[right] - angles[left]
         positions = angles[left] + fraction[:, None] * span
         velocities = span / dt[:, None]
+        path = np.stack([sample.translation for sample in self.samples])
+        translation = path[left] + fraction[:, None] * (path[right] - path[left])
 
         quaternions = np.stack([sample.quaternion for sample in self.samples])
         rotations = np.empty((count, 3, 3))
@@ -486,7 +511,7 @@ class MocapTracking:
         before = self.samples[left[0]].contact_blend
         after = self.samples[right[0]].contact_blend
         self.contact_blend = before + fraction[0] * (after - before)
-        return positions, velocities, rotations
+        return positions, velocities, rotations, translation - translation[0]
 
     def apply_arm_targets(self, data: mj.MjData, kp: NDArray, target: NDArray) -> None:
         if self.hands is None or self.contact_blend.max() < 1e-3:

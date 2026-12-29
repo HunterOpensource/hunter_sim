@@ -1,4 +1,4 @@
-"""Import reference clips from a SKILLS manifest, keeping the deployed s2 policy."""
+"""Import reference clips from a SKILLS manifest, preserving both motion policies."""
 
 import argparse
 import hashlib

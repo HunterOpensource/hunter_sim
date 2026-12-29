@@ -133,9 +133,11 @@ class StandTransition:
     rotation: NDArray
     index: int = 0
 
-    def reference(self, offsets: NDArray) -> tuple[NDArray, NDArray, NDArray]:
+    def reference(self, offsets: NDArray, translation: NDArray | None = None):
         indices = np.minimum(self.index + offsets, len(self.position) - 1)
-        return self.position[indices], self.velocity[indices], self.rotation[indices]
+        # A standalone return to standing has no commanded base displacement.
+        path = translation[indices] if translation is not None else np.zeros((len(indices), 3))
+        return self.position[indices], self.velocity[indices], self.rotation[indices], path
 
 
 def stand_transition(
@@ -166,42 +168,43 @@ def stand_transition(
 
 
 class MimicPolicy(JointPolicy):
-    """SuperMimic s2 uses ten targets at t, t+2, ..., t+18 at 50 Hz."""
+    """Ten references at 50 Hz, sampled every five frames for clips or two for VMC."""
 
-    def __init__(self, assets: DeployAssets, names: tuple[str, ...]):
-        super().__init__(assets.policy("mimic"))
+    def __init__(self, assets: DeployAssets, names: tuple[str, ...], *, live=False):
+        super().__init__(assets.policy("mocap" if live else "mimic"))
         if self.names != names or self.metadata["robot"] != assets.body_robot:
             raise ValueError(f"{assets.label} 的行走与动捕策略型号或关节顺序不一致")
         frames = int(self.metadata["reference_frames"])
-        stride = int(self.metadata["reference_stride"])
+        stride = 2 if live else 5
+        self.offsets = np.arange(10) * stride
         if (
             float(self.metadata["policy_dt"]) != POLICY_DT
-            or (frames, stride) != (10, 2)
-            or int(self.metadata.get("goal_frame_stride", stride)) != stride
-        ):
-            raise ValueError(
-                "SuperMimic s2 需要 50 Hz 的 10 帧参考动作（t、t+2、…、t+18）"
+            or frames != 10
+            or int(self.metadata["reference_stride"]) != stride
+            or int(self.metadata["goal_frame_stride"]) != stride
+            or not np.array_equal(
+                self.offsets, [float(v) for v in self.metadata["goal_frame_offsets"].split(",")]
             )
-        self.offsets = np.arange(frames) * stride
-        offsets = self.metadata.get("goal_frame_offsets")
-        if offsets is not None and not np.array_equal(
-            self.offsets, [float(value) for value in offsets.split(",")]
+            or self.metadata["requires_odometry"] != "false"
+            or self.metadata["goal_terms"] != "command,motion_anchor_pos_ref,motion_anchor_ori_b"
         ):
-            raise ValueError("SuperMimic 的参考帧偏移与 s2 步长不一致")
+            raise ValueError(f"SuperMimic s{stride} 需要 50 Hz 的 10 帧无里程计参考动作")
         count = len(names)
-        self.check_io(6 + 3 * count + frames * (2 * count + 6))
+        self.check_io(6 + 3 * count + frames * (2 * count + 3 + 6))
 
     def target(
         self,
-        reference: tuple[NDArray, NDArray, NDArray],
+        reference: tuple[NDArray, NDArray, NDArray, NDArray],
         position: NDArray,
         velocity: NDArray,
         rotation: NDArray,
         angular: NDArray,
         previous_target: NDArray,
     ) -> NDArray:
-        joint_position, joint_velocity, base_rotation = reference
+        joint_position, joint_velocity, base_rotation, base_position = reference
         joint_reference = np.concatenate((joint_position, joint_velocity), axis=1)
+        # Training uses the first reference pelvis frame, without robot odometry.
+        relative_position = (base_position - base_position[0]) @ base_rotation[0]
         relative_rotation = rotation.T @ base_rotation
         observation = np.concatenate(
             (
@@ -211,6 +214,7 @@ class MimicPolicy(JointPolicy):
                 velocity,
                 (previous_target - self.stand) / self.scale,
                 joint_reference.ravel(),
+                relative_position.ravel(),
                 relative_rotation[:, :, :2].ravel(),
             )
         ).astype(np.float32)

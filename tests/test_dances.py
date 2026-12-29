@@ -5,21 +5,29 @@ from unittest.mock import Mock
 import numpy as np
 
 from hunter_sim.assets import DEFAULT_DEPLOY, ROBOT_LABELS, DeployAssets
-from hunter_sim.dances import Dance, DancePlayback, available_dances
+from hunter_sim.dances import DANCES, Dance, DancePlayback, available_dances
 from hunter_sim.policies import StandTransition
 from hunter_sim.simulation import Simulation
 
 
 class DanceTests(unittest.TestCase):
-    def test_s2_reference_input_during_playback_and_return(self):
+    def test_bundled_motion_library(self):
+        expected = ["popping", "breaking", "west_coast", "nanquan", "backflip"]
+        self.assertEqual([clip.key for clip in DANCES], expected)
+        for robot in ROBOT_LABELS:
+            directory = DANCES[0].path(robot).parent
+            self.assertEqual({p.stem for p in directory.glob("*.npz")}, set(expected))
+            self.assertEqual(available_dances(robot), list(DANCES))
+
+    def test_s5_reference_input_during_playback_and_return(self):
         sim = Simulation(DeployAssets(DEFAULT_DEPLOY))
         sim.start_dance(available_dances(sim.assets.body_robot)[0])
         session = sim.mimic.session = Mock(wraps=sim.mimic.session)
         count = len(sim.joint_names)
 
-        def check_step(motion):
+        def check_step(motion, translation=None):
             frame = motion.index
-            indices = np.minimum(frame + np.arange(0, 20, 2), len(motion.position) - 1)
+            indices = np.minimum(frame + np.arange(0, 50, 5), len(motion.position) - 1)
             joints = np.column_stack(
                 (motion.position[indices], motion.velocity[indices])
             )
@@ -27,13 +35,19 @@ class DanceTests(unittest.TestCase):
             sim.step(np.zeros(3))
             self.assertEqual(motion.index, frame + 1)
             obs = session.run.call_args.args[1]["obs"][0]
-            np.testing.assert_allclose(obs[6 + 3 * count : -60], joints.ravel())
+            self.assertEqual(obs.shape, (671,))
+            np.testing.assert_allclose(obs[6 + 3 * count : -90], joints.ravel())
+            relative = np.zeros((10, 3))
+            if translation is not None:
+                path = translation[indices]
+                relative = (path - path[0]) @ motion.rotation[frame]
+            np.testing.assert_allclose(obs[-90:-60], relative.ravel(), atol=1e-7)
             np.testing.assert_allclose(obs[-60:], rotations[:, :, :2].ravel())
 
         motion = sim.dance.motion
         motion.index = sim.dance.intro_frames
-        check_step(motion)
-        check_step(motion)
+        check_step(motion, sim.dance.translation)
+        check_step(motion, sim.dance.translation)
         sim.stop_dance()
         plan = sim.mocap_return
         check_step(plan)
@@ -103,10 +117,6 @@ class DanceTests(unittest.TestCase):
     def check_robot(self, robot):
         sim = Simulation(DeployAssets(DEFAULT_DEPLOY, robot))
         choices = available_dances(sim.assets.body_robot)
-        self.assertEqual(len({clip.key for clip in choices}), 11)
-        self.assertIn("backflip", {clip.key for clip in choices})
-        for kind in ("舞蹈", "武术"):
-            self.assertEqual(sum(c.title.startswith(kind) for c in choices), 5)
         self.assertTrue(all(c.compare and not c.replay for c in choices))
         dances = choices + [
             replace(clip, replay=True) for clip in choices if clip.compare
@@ -117,7 +127,7 @@ class DanceTests(unittest.TestCase):
                 before = sim.recoveries
                 sim.start_dance(dance)
                 playback = sim.dance
-                self.assertEqual(playback.translation is not None, dance.replay)
+                self.assertEqual(len(playback.translation), len(playback.motion.position))
                 if dance.replay:
                     np.testing.assert_allclose(playback.translation[0], sim.root[:3])
                 self.assertEqual(len(playback.motion.position[0]), len(sim.actuators))
